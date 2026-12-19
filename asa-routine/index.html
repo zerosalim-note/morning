@@ -1,0 +1,922 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FFF8EC">
+<meta name="description" content="あさルーティン｜こどもの支度チェック。おきる・きがえる・はみがき…朝の支度を、親子でたのしくチェックできる無料のウェブアプリ。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="あさルーティン｜こどもの支度チェック">
+<meta property="og:description" content="朝の支度を、親子でたのしくチェック。むりょうのウェブアプリ。">
+<meta property="og:url" content="https://zerosalim-note.github.io/asa-routine/">
+<meta name="twitter:card" content="summary">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="あさルーティン">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>あさルーティン｜こどもの支度チェック</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+:root{
+  --cream:#FFF8EC;
+  --card:#FFFFFF;
+  --ink:#5A4638;
+  --ink-2:#7A6454;
+  --ink-soft:#A08D7D;
+  --line:rgba(122,92,66,.13);
+  --orange:#F6A65B;
+  --orange-d:#E8842F;
+  --peach:#FFE7CF;
+  --pink:#F7A8B8;
+  --mint:#8FD3B2;
+  --mint-d:#54B98C;
+  --mint-pale:#EFFAF4;
+  --sky:#9CCBEA;
+  --yellow:#FFD66B;
+  --shadow:0 12px 32px rgba(150,110,70,.10), 0 2px 6px rgba(150,110,70,.06);
+  --font:"Hiragino Maru Gothic ProN","Rounded Mplus 1c","Hiragino Sans","Yu Gothic UI","Yu Gothic","Noto Sans JP","Meiryo",system-ui,-apple-system,sans-serif;
+  color-scheme:light;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;min-height:100dvh;font-family:var(--font);color:var(--ink);
+  font-size:16px;line-height:1.5;letter-spacing:.01em;
+  background:
+    radial-gradient(58% 42% at 100% 0%, #FFE9D2 0%, rgba(255,233,210,0) 72%),
+    radial-gradient(50% 40% at 0% 100%, #DFF1EA 0%, rgba(223,241,234,0) 70%),
+    radial-gradient(40% 30% at 88% 92%, #E4F1FB 0%, rgba(228,241,251,0) 70%),
+    var(--cream);
+  background-attachment:fixed;
+  -webkit-font-smoothing:antialiased;
+  -webkit-tap-highlight-color:transparent;
+}
+body.modal-open{overflow:hidden}
+.tips-title{font-size:12.5px;font-weight:800;letter-spacing:.12em;color:var(--orange-d);margin-bottom:9px}
+.tips-list{display:grid;gap:9px}
+.tips-list li{display:flex;align-items:flex-start;gap:9px;font-size:13.5px;font-weight:700;color:var(--ink-2);line-height:1.55}
+.tips-list b{flex:0 0 auto;width:20px;height:20px;border-radius:50%;background:#FFEBD6;color:var(--orange-d);font-size:11.5px;font-weight:800;display:grid;place-items:center;margin-top:1px}
+button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
+h1,h2,h3,p,ul,li{margin:0;padding:0}
+ul,li{list-style:none}
+svg{display:block}
+[hidden]{display:none !important}
+
+#app{max-width:1040px;margin:0 auto;padding:14px 14px calc(24px + env(safe-area-inset-bottom));display:grid;gap:16px}
+
+/* ---------- hero ---------- */
+.hero{
+  position:relative;overflow:hidden;
+  padding:18px 18px 20px;border-radius:28px;
+  border:1.5px solid rgba(246,166,91,.22);
+  background:
+    radial-gradient(62% 58% at 100% 0%, #FFE2B4 0%, rgba(255,226,180,0) 72%),
+    linear-gradient(160deg,#FFF7EA 0%,#FFFDF8 56%,#F1FAF5 100%);
+  box-shadow:var(--shadow);
+}
+.hero::after{content:"";position:absolute;left:-30px;bottom:-46px;width:150px;height:90px;border-radius:50%;background:#CDE8F6;opacity:.28;filter:blur(2px);pointer-events:none}
+.hero-top{display:flex;align-items:center;justify-content:space-between;gap:10px;position:relative;z-index:1}
+.date-chip{display:inline-flex;align-items:center;gap:7px;background:rgba(255,255,255,.82);border:1.5px solid var(--line);border-radius:999px;padding:6px 13px 6px 10px;font-size:13.5px;font-weight:700;color:var(--ink-2);box-shadow:0 2px 8px rgba(150,110,70,.06);font-variant-numeric:tabular-nums}
+.date-chip svg{width:16px;height:16px;color:var(--orange-d)}
+.icon-btn{width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.82);border:1.5px solid var(--line);display:grid;place-items:center;color:var(--ink-2);box-shadow:0 2px 8px rgba(150,110,70,.06);transition:transform .15s ease,background .15s}
+.icon-btn:active{transform:scale(.94)}
+.icon-btn svg{width:20px;height:20px}
+.hero-body{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;position:relative;z-index:1}
+.hero-copy{min-width:0;flex:1}
+.eyebrow{font-size:12px;font-weight:700;letter-spacing:.22em;color:var(--orange-d);margin-bottom:2px}
+.hero h1{font-size:clamp(23px,4.6vw,29px);font-weight:800;letter-spacing:.04em;line-height:1.25}
+.greet{margin-top:6px;font-size:15px;font-weight:700;color:var(--ink-2);overflow-wrap:anywhere}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.remain,.streak{display:inline-flex;align-items:center;gap:3px;font-size:13.5px;font-weight:800;border-radius:999px;padding:3px 11px}
+.remain{color:var(--orange-d);background:rgba(255,255,255,.75);border:1.5px solid rgba(246,166,91,.3)}
+.streak{font-size:12.5px;font-weight:700;color:var(--ink-2);background:rgba(255,255,255,.75);border:1.5px solid var(--line)}
+.streak b{color:var(--orange-d);font-size:14px}
+.ring-wrap{position:relative;width:112px;height:112px;flex:0 0 auto}
+.ring{width:100%;height:100%;transform:rotate(-90deg)}
+.ring-bg{fill:none;stroke:#F3E6D8;stroke-width:10}
+.ring-fg{fill:none;stroke:url(#ringGrad);stroke-width:10;stroke-linecap:round;stroke-dasharray:314.16;stroke-dashoffset:314.16;transition:stroke-dashoffset .65s cubic-bezier(.34,.9,.36,1),opacity .25s ease}
+.ring-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;pointer-events:none}
+.ring-num{display:flex;align-items:baseline;gap:1px}
+.ring-num span{font-size:27px;font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums}
+.ring-num small{font-size:11px;font-weight:800;color:var(--ink-soft)}
+.ring-center em{font-style:normal;font-size:10.5px;font-weight:800;letter-spacing:.1em;color:var(--ink-soft);margin-top:4px}
+
+/* ---------- todo ---------- */
+.todo{min-width:0}
+.todo-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:2px 4px 10px}
+.todo-head h2{font-size:16.5px;font-weight:800;letter-spacing:.04em;display:flex;align-items:center;gap:8px}
+.count{font-size:12px;font-weight:800;color:var(--orange-d);background:#FFEBD6;padding:2px 9px;border-radius:999px;letter-spacing:.03em;font-variant-numeric:tabular-nums}
+.pill-btn{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:700;color:var(--ink-2);background:#fff;border:1.5px solid var(--line);border-radius:999px;padding:6px 12px;box-shadow:0 2px 8px rgba(150,110,70,.05);transition:transform .12s,background .15s}
+.pill-btn:hover{background:#FFF6EA}
+.pill-btn:active{transform:scale(.96)}
+.pill-btn svg{width:14px;height:14px}
+.list{display:grid;gap:9px}
+.item{display:flex;align-items:center;gap:2px;background:var(--card);border:1.5px solid var(--line);border-radius:20px;padding:5px 5px 5px 7px;box-shadow:0 4px 14px rgba(150,110,70,.06);transition:background .2s,border-color .2s}
+.item.done{background:var(--mint-pale);border-color:rgba(84,185,140,.38)}
+.item-main{flex:1;min-width:0;display:flex;align-items:center;gap:11px;text-align:left;padding:7px 4px;border-radius:14px;min-height:56px;transition:transform .12s}
+.item-main:active{transform:scale(.985)}
+.check{flex:0 0 auto;width:30px;height:30px;border-radius:50%;border:2.5px solid #E5D5C5;background:#fff;display:grid;place-items:center;color:transparent;font-size:17px;font-weight:800;line-height:1;transition:background .18s,border-color .18s,color .18s}
+.item.done .check{background:var(--mint-d);border-color:var(--mint-d);color:#fff;animation:pop .34s cubic-bezier(.34,1.56,.64,1)}
+@keyframes pop{0%{transform:scale(.7)}60%{transform:scale(1.16)}100%{transform:scale(1)}}
+.emoji-tile{flex:0 0 auto;width:44px;height:44px;border-radius:14px;background:var(--tint,#FFEBD6);display:grid;place-items:center;font-size:23px;line-height:1;transition:filter .2s,opacity .2s}
+.item.done .emoji-tile{filter:saturate(.8);opacity:.85}
+.label{min-width:0;font-size:16.5px;font-weight:700;line-height:1.35;letter-spacing:.02em;overflow-wrap:anywhere;transition:color .2s}
+.item.done .label{color:var(--ink-soft);text-decoration:line-through;text-decoration-color:rgba(160,141,125,.55);text-decoration-thickness:1.5px}
+.edit-btn{flex:0 0 auto;width:40px;height:38px;border-radius:12px;display:grid;place-items:center;color:#B9A796;transition:background .15s,color .15s}
+.edit-btn:hover{background:#F8F0E6;color:var(--ink-2)}
+.edit-btn svg{width:17px;height:17px}
+.add-btn{width:100%;margin-top:10px;min-height:56px;border-radius:20px;border:2px dashed rgba(246,166,91,.55);background:rgba(255,255,255,.62);color:var(--orange-d);font-size:15.5px;font-weight:800;letter-spacing:.04em;display:flex;align-items:center;justify-content:center;gap:6px;transition:transform .12s,background .15s}
+.add-btn:active{transform:scale(.99);background:#FFF3E2}
+.add-btn .plus{font-size:19px;line-height:1;margin-top:-1px}
+.hint{margin-top:12px;text-align:center;font-size:12px;color:var(--ink-soft);letter-spacing:.03em}
+.empty{padding:28px 16px;text-align:center;font-size:14px;font-weight:700;line-height:1.8;color:var(--ink-soft);background:rgba(255,255,255,.6);border:1.5px dashed var(--line);border-radius:20px}
+.foot{margin-top:10px;text-align:center;font-size:11.5px;color:var(--ink-soft);letter-spacing:.04em;padding-bottom:4px}
+.foot a{color:inherit}
+
+/* ---------- overlays ---------- */
+.overlay{position:fixed;inset:0;z-index:50;display:flex;align-items:flex-end;justify-content:center;padding:14px 14px calc(14px + env(safe-area-inset-bottom));background:rgba(90,70,56,.34);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);opacity:0;transition:opacity .2s ease}
+.overlay.show{opacity:1}
+@media(min-width:640px){.overlay{align-items:center;padding:24px}}
+.sheet{width:100%;max-width:440px;max-height:88dvh;overflow:auto;background:#fff;border-radius:26px;padding:20px 18px 18px;box-shadow:0 24px 60px rgba(90,70,56,.28);transform:translateY(14px) scale(.98);transition:transform .22s cubic-bezier(.34,1.2,.64,1)}
+.overlay.show .sheet{transform:none}
+.sheet-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.sheet-head h3{font-size:17px;font-weight:800;letter-spacing:.04em}
+.sheet-close{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:var(--ink-soft);background:#F8F1E7}
+.sheet-close svg{width:15px;height:15px}
+.field-label{display:block;font-size:12.5px;font-weight:800;color:var(--ink-soft);letter-spacing:.08em;margin:0 0 6px 2px}
+.emoji-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:14px}
+.emoji-opt{aspect-ratio:1;border-radius:13px;background:#FBF4EA;display:grid;place-items:center;font-size:21px;line-height:1;border:2px solid transparent;transition:transform .12s,background .12s,border-color .12s}
+.emoji-opt[aria-pressed="true"]{background:#FFEEDB;border-color:var(--orange);transform:scale(1.05)}
+.text-input{width:100%;font-family:inherit;font-size:16px;font-weight:700;color:var(--ink);background:#FBF6EE;border:2px solid transparent;border-radius:15px;padding:12px 14px;outline:none;letter-spacing:.02em;transition:border-color .15s,background .15s}
+.text-input::placeholder{color:#C3B3A3;font-weight:400}
+.text-input:focus{border-color:var(--orange);background:#fff}
+.text-input.shake{animation:shake .32s ease}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.sheet-actions{display:flex;align-items:center;gap:8px;margin-top:16px}
+.btn{flex:1;min-height:48px;border-radius:15px;font-size:15px;font-weight:800;letter-spacing:.04em;display:grid;place-items:center;transition:transform .12s,filter .15s}
+.btn:active{transform:scale(.98)}
+.btn-auto{flex:0 0 auto;padding:0 18px;min-width:104px}
+.btn-primary{background:linear-gradient(135deg,#FFB25E,#F28C43);color:#fff;box-shadow:0 6px 16px rgba(238,143,62,.3)}
+.btn-ghost{background:#F8F1E7;color:var(--ink-2)}
+.btn-danger{flex:0 0 auto;padding:0 12px;color:#D97070;font-size:13px;font-weight:700;min-height:44px}
+.spacer{flex:1}
+.note{font-size:12px;color:var(--ink-soft);line-height:1.65;margin-top:6px}
+.note.privacy{margin-top:14px;padding-top:12px;border-top:1.5px dashed var(--line)}
+.settings-sep{height:1px;background:var(--line);margin:16px 0 14px}
+.btn-reset-items{width:100%;min-height:46px;border-radius:14px;border:1.5px solid rgba(217,112,112,.35);background:#FFF7F5;color:#C96565;font-size:14px;font-weight:800;letter-spacing:.03em;transition:transform .12s,background .15s}
+.btn-reset-items:active{transform:scale(.99);background:#FDEDEA}
+.confirm-sheet{max-width:360px;padding:22px 20px 18px}
+.confirm-text{margin-top:6px;font-size:15px;font-weight:700;line-height:1.75;white-space:pre-line;color:var(--ink-2)}
+
+/* ---------- celebrate ---------- */
+#celebrate{z-index:52;align-items:center}
+.cheer-card{width:100%;max-width:360px;background:#FFFDF8;border-radius:30px;padding:26px 22px 22px;text-align:center;box-shadow:0 24px 60px rgba(90,70,56,.3);transform:scale(.86);transition:transform .34s cubic-bezier(.34,1.56,.64,1);border:2px solid rgba(255,214,107,.5)}
+#celebrate.show .cheer-card{transform:scale(1)}
+.cheer-sun{width:132px;height:132px;margin:0 auto 6px;animation:bounceSun 1.1s ease-in-out infinite}
+@keyframes bounceSun{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-8px) rotate(3deg)}}
+.cheer-card h2{font-size:24px;font-weight:800;letter-spacing:.06em;color:var(--ink)}
+.cheer-sub{margin-top:6px;font-size:13px;font-weight:800;color:var(--orange-d);letter-spacing:.08em}
+.cheer-msg{margin-top:10px;font-size:14.5px;font-weight:700;color:var(--ink-2);line-height:1.7}
+.cheer-card .btn{margin-top:18px;width:100%;flex:none}
+#confetti{position:fixed;inset:0;width:100%;height:100%;z-index:60;pointer-events:none}
+
+#toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translate(-50%,16px);background:rgba(90,70,56,.92);color:#fff;font-size:13.5px;font-weight:700;padding:10px 18px;border-radius:999px;z-index:70;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;white-space:nowrap;max-width:calc(100vw - 32px);overflow:hidden;text-overflow:ellipsis}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+
+@media(max-width:359px){
+  .ring-wrap{width:94px;height:94px}
+  .ring-num span{font-size:22px}
+  .hero h1{font-size:21px}
+  .label{font-size:15px}
+  .emoji-tile{width:39px;height:39px;font-size:20px}
+}
+@media(min-width:560px){
+  #app{padding:22px 20px 32px;gap:18px}
+  .hero{padding:22px 24px 24px}
+  .ring-wrap{width:124px;height:124px}
+  .ring-num span{font-size:30px}
+}
+.tips{display:none}
+@media(min-width:900px){
+  #app{grid-template-columns:minmax(360px,420px) minmax(0,1fr);column-gap:30px;align-items:start;padding:40px 32px 52px}
+  .hero{grid-column:1;grid-row:1;padding:26px 26px 28px}
+  .hero-body{margin-top:20px}
+  .hero h1{font-size:27px;white-space:nowrap}
+  .ring-wrap{width:118px;height:118px}
+  .ring-num span{font-size:28px}
+  .tips{display:block;grid-column:1;grid-row:2;margin-top:16px;background:rgba(255,255,255,.72);border:1.5px solid var(--line);border-radius:22px;padding:16px 18px 15px;box-shadow:0 4px 14px rgba(150,110,70,.05)}
+  .todo{grid-column:2;grid-row:1 / span 2;padding-top:4px}
+  .list{gap:10px}
+}
+@media(prefers-reduced-motion:reduce){
+  *{animation-duration:.001ms !important;transition-duration:.001ms !important}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <section class="hero" aria-labelledby="heroTitle">
+    <div class="hero-top">
+      <div class="date-chip">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>
+        <span id="dateText">12月20日（日）</span>
+      </div>
+      <button type="button" class="icon-btn" id="btnSettings" aria-label="せってい">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.03 1.56V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.11-1.56 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.56-1.03H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.56-1.11 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34h.04a1.7 1.7 0 0 0 1.03-1.56V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1.03 1.56h.04a1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87v.04a1.7 1.7 0 0 0 1.56 1.03H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.56 1.03z"/></svg>
+      </button>
+    </div>
+    <div class="hero-body">
+      <div class="hero-copy">
+        <p class="eyebrow">あさルーティン</p>
+        <h1 id="heroTitle">きょうの お支度</h1>
+        <p class="greet" id="greet">おはよう！</p>
+        <div class="chips">
+          <p class="remain" id="remainText">のこり 8こ</p>
+          <p class="streak" id="streakChip" hidden>🔥 れんぞく <b id="streakNum">1</b>日め</p>
+        </div>
+      </div>
+      <div class="ring-wrap" id="ringWrap" role="img" aria-label="できた 0%">
+        <svg viewBox="0 0 120 120" class="ring" aria-hidden="true">
+          <defs>
+            <linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#FFC46B"/>
+              <stop offset=".55" stop-color="#FF9E78"/>
+              <stop offset="1" stop-color="#7FCFAE"/>
+            </linearGradient>
+          </defs>
+          <circle class="ring-bg" cx="60" cy="60" r="50"/>
+          <circle class="ring-fg" id="ringFg" cx="60" cy="60" r="50"/>
+        </svg>
+        <div class="ring-center">
+          <div class="ring-num"><span id="pctNum">0</span><small>%</small></div>
+          <em>できた</em>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <aside class="tips" aria-label="つかうときの ヒント">
+    <p class="tips-title">まいにち つかう こつ</p>
+    <ul class="tips-list">
+      <li><b>1</b><span>できたら おやこで いっしょに チェック</span></li>
+      <li><b>2</b><span>すきな やることを ふやして じぶんの リズムに</span></li>
+      <li><b>3</b><span>ぜんぶ できたら いっしょに「やったー！」</span></li>
+    </ul>
+  </aside>
+
+  <section class="todo" aria-labelledby="listTitle">
+    <div class="todo-head">
+      <h2 id="listTitle">やることリスト <span class="count" id="countChip">0 / 8</span></h2>
+      <button type="button" class="pill-btn" id="btnReset">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>
+        リセット
+      </button>
+    </div>
+    <ul class="list" id="list"></ul>
+    <button type="button" class="add-btn" id="btnAdd"><span class="plus" aria-hidden="true">＋</span>やることを ふやす</button>
+    <p class="hint">チェックは この端末に 自動で ほぞんされます</p>
+    <p class="foot">あさルーティン ・ X <a href="https://x.com/zero_kakeibo" target="_blank" rel="noopener noreferrer">@zero_kakeibo</a></p>
+  </section>
+</div>
+
+<!-- add / edit item -->
+<div class="overlay" id="itemOverlay" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <div class="sheet-head">
+      <h3 id="sheetTitle">やることを ふやす</h3>
+      <button type="button" class="sheet-close" id="btnItemClose" aria-label="とじる">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <form id="itemForm" novalidate>
+      <span class="field-label">アイコン</span>
+      <div class="emoji-grid" id="emojiGrid" role="group" aria-label="アイコンをえらぶ"></div>
+      <label class="field-label" for="itemLabel">やること</label>
+      <input class="text-input" id="itemLabel" type="text" maxlength="24" placeholder="れい：れんらくちょうを みる" autocomplete="off" enterkeyhint="done">
+      <div class="sheet-actions">
+        <button type="button" class="btn-danger" id="btnItemDelete" hidden>けす</button>
+        <span class="spacer"></span>
+        <button type="button" class="btn btn-ghost btn-auto" id="btnItemCancel">キャンセル</button>
+        <button type="submit" class="btn btn-primary btn-auto" id="btnItemSave">ほぞん</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- settings -->
+<div class="overlay" id="settingsOverlay" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="sheet-head">
+      <h3 id="settingsTitle">せってい</h3>
+      <button type="button" class="sheet-close" id="btnSettingsClose" aria-label="とじる">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <form id="settingsForm">
+      <label class="field-label" for="nameInput">よびな（にんい）</label>
+      <input class="text-input" id="nameInput" type="text" maxlength="12" placeholder="れい：はな（12もじまで）" autocomplete="off" enterkeyhint="done">
+      <p class="note">にゅうりょくすると「おはよう、はな！」のように よびかけます。にゅうりょくしなくても つかえます。</p>
+      <button type="submit" class="btn btn-primary" style="margin-top:12px">ほぞんして とじる</button>
+    </form>
+    <div class="settings-sep"></div>
+    <span class="field-label">ルーティン</span>
+    <button type="button" class="btn-reset-items" id="btnRestoreDefaults">さいしょの ルーティンに もどす</button>
+    <p class="note">おきる・きがえる など 8つの リストに もどります。チェックも クリアされます。</p>
+    <p class="note privacy">チェックや よびなは、この端末の ブラウザに だけ ほぞんされます。インターネットには おくられません。</p>
+  </div>
+</div>
+
+<!-- confirm -->
+<div class="overlay" id="confirmOverlay" hidden>
+  <div class="sheet confirm-sheet" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmText">
+    <h3 id="confirmTitle" style="font-size:17px;font-weight:800;letter-spacing:.04em">かくにん</h3>
+    <p class="confirm-text" id="confirmText"></p>
+    <div class="sheet-actions">
+      <button type="button" class="btn btn-ghost" id="btnConfirmCancel">やめる</button>
+      <button type="button" class="btn btn-primary" id="btnConfirmOk">もどす</button>
+    </div>
+  </div>
+</div>
+
+<!-- celebrate -->
+<div class="overlay" id="celebrate" hidden>
+  <div class="cheer-card" role="dialog" aria-modal="true" aria-labelledby="cheerTitle">
+    <svg class="cheer-sun" viewBox="0 0 200 200" aria-hidden="true">
+      <g stroke="#F7B25C" stroke-width="9" stroke-linecap="round">
+        <line x1="100" y1="12" x2="100" y2="30" transform="rotate(0 100 100)"/>
+        <line x1="100" y1="12" x2="100" y2="30" transform="rotate(30 100 100)"/>
+        <line x1="100" y1="12" x2="100" y2="30" transform="rotate(60 100 100)"/>
+        <line x1="100" y1="12" x2="100" y2="30" transform="rotate(90 100 100)"/>
+        <line x1="100" y1="12" x2="100" y2="30" transform="rotate(120 100 100)"/>
+        <line x1="100" y1="12" x2="100" y2="30" transform="rotate(150 100 100)"/>
+        <line x1="100" y1="12" x2="100" y2="30" transform="rotate(180 100 100)"/>
+        <line x1="100" y1="12" x2="100" y2="30" transform="rotate(210 100 100)"/>
+        <line x1="100" y1="12" x2="100" y2="30" transform="rotate(240 100 100)"/>
+        <line x1="100" y1="12" x2="100" y2="30" transform="rotate(270 100 100)"/>
+        <line x1="100" y1="12" x2="100" y2="30" transform="rotate(300 100 100)"/>
+        <line x1="100" y1="12" x2="100" y2="30" transform="rotate(330 100 100)"/>
+      </g>
+      <circle cx="100" cy="100" r="58" fill="#FFD37A"/>
+      <circle cx="100" cy="100" r="58" fill="none" stroke="#F9BE6B" stroke-width="4"/>
+      <circle cx="80" cy="93" r="6" fill="#5A4638"/>
+      <circle cx="120" cy="93" r="6" fill="#5A4638"/>
+      <circle cx="68" cy="110" r="8" fill="#FFA9A9" opacity=".65"/>
+      <circle cx="132" cy="110" r="8" fill="#FFA9A9" opacity=".65"/>
+      <path d="M83 113 Q100 130 117 113" fill="none" stroke="#5A4638" stroke-width="6" stroke-linecap="round"/>
+    </svg>
+    <h2 id="cheerTitle">ぜんぶ できたね！</h2>
+    <p class="cheer-sub">お支度 かんりょう ・ 100%</p>
+    <p class="cheer-msg" id="cheerMsg">きょうも えらい！ いってらっしゃい ✨</p>
+    <button type="button" class="btn btn-primary" id="btnCheerClose">やったー！</button>
+  </div>
+</div>
+
+<canvas id="confetti" aria-hidden="true"></canvas>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+'use strict';
+
+var KEY = 'asa-routine-v1';
+var CIRC = 2 * Math.PI * 50;
+var DEFAULT_ITEMS = [
+  {id:'wake',      emoji:'🌞', label:'おきる'},
+  {id:'face',      emoji:'🧼', label:'かおを あらう'},
+  {id:'dress',     emoji:'👕', label:'ふくを きがえる'},
+  {id:'breakfast', emoji:'🍞', label:'あさごはん'},
+  {id:'teeth',     emoji:'🦷', label:'はみがき'},
+  {id:'bag',       emoji:'🎒', label:'もちもの チェック'},
+  {id:'shoes',     emoji:'👟', label:'くつを はく'},
+  {id:'bye',       emoji:'👋', label:'「いってきます」'}
+];
+var EMOJIS = ['🌞','🧼','👕','🍞','🥛','🦷','🎒','👟','👋','📚','✏️','🧸','🍳','🧴','🛏️','🧦','🧢','💧','🌸','⭐','🍙','🚿','🧹','🎵','🐣','🌈','⏰','🍎'];
+var TINTS = ['#FFEBD6','#E6F4FB','#E9F7EF','#FDE8EE','#FFF4C9','#EFE9FB'];
+var CHEERS = [
+  'きょうも えらい！ いってらっしゃい ✨',
+  'パーフェクト！ お支度 ばっちり 🌟',
+  'すごい！ あさから キラキラ ✨'
+];
+
+function $(id){ return document.getElementById(id); }
+var els = {
+  dateText: $('dateText'), greet: $('greet'), remainText: $('remainText'),
+  streakChip: $('streakChip'), streakNum: $('streakNum'),
+  ringWrap: $('ringWrap'), ringFg: $('ringFg'), pctNum: $('pctNum'),
+  countChip: $('countChip'), list: $('list'),
+  btnSettings: $('btnSettings'), btnReset: $('btnReset'), btnAdd: $('btnAdd'),
+  itemOverlay: $('itemOverlay'), sheetTitle: $('sheetTitle'), itemForm: $('itemForm'),
+  emojiGrid: $('emojiGrid'), itemLabel: $('itemLabel'),
+  btnItemClose: $('btnItemClose'), btnItemCancel: $('btnItemCancel'),
+  btnItemDelete: $('btnItemDelete'),
+  settingsOverlay: $('settingsOverlay'), settingsForm: $('settingsForm'),
+  nameInput: $('nameInput'), btnSettingsClose: $('btnSettingsClose'),
+  btnRestoreDefaults: $('btnRestoreDefaults'),
+  confirmOverlay: $('confirmOverlay'), confirmText: $('confirmText'),
+  btnConfirmOk: $('btnConfirmOk'), btnConfirmCancel: $('btnConfirmCancel'),
+  celebrate: $('celebrate'), cheerMsg: $('cheerMsg'), btnCheerClose: $('btnCheerClose'),
+  confetti: $('confetti'), toast: $('toast')
+};
+
+function pad2(n){ return (n < 10 ? '0' : '') + n; }
+function dateKey(d){
+  d = d || new Date();
+  return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+}
+function formatDate(d){
+  return (d.getMonth() + 1) + '月' + d.getDate() + '日（' + '日月火水木金土'.charAt(d.getDay()) + '）';
+}
+function greetText(){
+  var h = new Date().getHours();
+  var w = (h >= 4 && h < 11) ? 'おはよう' : (h >= 11 && h < 17 ? 'こんにちは' : 'こんばんは');
+  return state.name ? w + '、' + state.name + '！' : w + '！';
+}
+function clampStr(s, n){ return String(s == null ? '' : s).replace(/\s+/g, ' ').trim().slice(0, n); }
+
+function freshState(){
+  return {
+    v: 1,
+    name: '',
+    items: DEFAULT_ITEMS.map(function(it){ return {id: it.id, emoji: it.emoji, label: it.label}; }),
+    date: dateKey(),
+    done: {},
+    history: {}
+  };
+}
+function loadState(){
+  var s = null;
+  try { s = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch(e) { s = null; }
+  if (!s || typeof s !== 'object') s = freshState();
+  if (!Array.isArray(s.items)) s.items = [];
+  var clean = [];
+  s.items.forEach(function(it){
+    if (!it || typeof it !== 'object') return;
+    var label = clampStr(it.label, 24);
+    if (!label || typeof it.id !== 'string' || !it.id) return;
+    clean.push({ id: it.id, emoji: (typeof it.emoji === 'string' && it.emoji) ? it.emoji.slice(0, 8) : '⭐', label: label });
+  });
+  s.items = clean.slice(0, 60);
+  s.name = clampStr(s.name, 12);
+  if (!s.done || typeof s.done !== 'object') s.done = {};
+  if (!s.history || typeof s.history !== 'object') s.history = {};
+  var tk = dateKey();
+  if (s.date !== tk) { s.date = tk; s.done = {}; }
+  var ids = {};
+  s.items.forEach(function(it){ ids[it.id] = true; });
+  Object.keys(s.done).forEach(function(k){ if (!ids[k]) delete s.done[k]; });
+  return s;
+}
+function save(){
+  try {
+    var keys = Object.keys(state.history).sort();
+    while (keys.length > 90) delete state.history[keys.shift()];
+    state.date = dateKey();
+    localStorage.setItem(KEY, JSON.stringify(state));
+  } catch(e) {}
+}
+
+var state = loadState();
+
+/* ---------- helpers ---------- */
+function doneCount(){
+  var n = 0;
+  for (var i = 0; i < state.items.length; i++) if (state.done[state.items[i].id]) n++;
+  return n;
+}
+function isComplete(){
+  return state.items.length > 0 && doneCount() === state.items.length;
+}
+function syncCompletion(){
+  if (isComplete()) state.history[state.date] = true;
+  else delete state.history[state.date];
+}
+function computeStreak(){
+  var d = new Date();
+  var n = 0;
+  if (!state.history[dateKey(d)]) d.setDate(d.getDate() - 1);
+  while (state.history[dateKey(d)]) { n++; d.setDate(d.getDate() - 1); }
+  return n;
+}
+function findItem(id){
+  for (var i = 0; i < state.items.length; i++) if (state.items[i].id === id) return state.items[i];
+  return null;
+}
+
+/* ---------- toast ---------- */
+var toastTimer = 0;
+function toast(msg){
+  els.toast.textContent = msg;
+  els.toast.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ els.toast.classList.remove('show'); }, 1900);
+}
+
+/* ---------- overlays ---------- */
+var openStack = [];
+function openOverlay(el){
+  el.hidden = false;
+  if (openStack.indexOf(el) < 0) openStack.push(el);
+  document.body.classList.add('modal-open');
+  requestAnimationFrame(function(){ el.classList.add('show'); });
+}
+function closeOverlay(el){
+  el.classList.remove('show');
+  openStack = openStack.filter(function(x){ return x !== el; });
+  if (!openStack.length) document.body.classList.remove('modal-open');
+  setTimeout(function(){ el.hidden = true; }, 200);
+}
+function topOverlay(){ return openStack.length ? openStack[openStack.length - 1] : null; }
+
+/* ---------- render ---------- */
+function renderSummary(){
+  var total = state.items.length;
+  var done = doneCount();
+  var pct = total ? Math.round(done / total * 100) : 0;
+
+  els.dateText.textContent = formatDate(new Date());
+  els.greet.textContent = greetText();
+  els.countChip.textContent = done + ' / ' + total;
+  els.pctNum.textContent = String(pct);
+  els.ringFg.style.strokeDashoffset = String(CIRC * (1 - pct / 100));
+  els.ringFg.style.opacity = pct > 0 ? '1' : '0';
+  els.ringWrap.setAttribute('aria-label', 'できた ' + pct + '%');
+
+  if (total === 0) els.remainText.textContent = 'やることを ふやしてね';
+  else if (done === total) els.remainText.textContent = 'ぜんぶ できた！ えらい！';
+  else els.remainText.textContent = 'のこり ' + (total - done) + 'こ';
+
+  var st = computeStreak();
+  if (st > 0) { els.streakChip.hidden = false; els.streakNum.textContent = String(st); }
+  else els.streakChip.hidden = true;
+
+  document.body.classList.toggle('all-done', isComplete());
+}
+
+function buildList(){
+  els.list.innerHTML = '';
+  if (!state.items.length) {
+    var empty = document.createElement('li');
+    empty.className = 'empty';
+    empty.textContent = 'やることが まだ ありません。下の「＋ やることを ふやす」から ついかしてね。';
+    els.list.appendChild(empty);
+    return;
+  }
+  state.items.forEach(function(it, idx){
+    var done = !!state.done[it.id];
+    var li = document.createElement('li');
+    li.className = 'item' + (done ? ' done' : '');
+    li.setAttribute('data-id', it.id);
+
+    var main = document.createElement('button');
+    main.type = 'button';
+    main.className = 'item-main';
+    main.setAttribute('aria-pressed', done ? 'true' : 'false');
+
+    var chk = document.createElement('span');
+    chk.className = 'check';
+    chk.setAttribute('aria-hidden', 'true');
+    chk.textContent = '✓';
+
+    var tile = document.createElement('span');
+    tile.className = 'emoji-tile';
+    tile.style.setProperty('--tint', TINTS[idx % TINTS.length]);
+    tile.setAttribute('aria-hidden', 'true');
+    tile.textContent = it.emoji;
+
+    var lb = document.createElement('span');
+    lb.className = 'label';
+    lb.textContent = it.label;
+
+    main.appendChild(chk);
+    main.appendChild(tile);
+    main.appendChild(lb);
+    main.addEventListener('click', function(){ onToggle(it.id); });
+
+    var edit = document.createElement('button');
+    edit.type = 'button';
+    edit.className = 'edit-btn';
+    edit.setAttribute('aria-label', '「' + it.label + '」を へんしゅう');
+    edit.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>';
+    edit.addEventListener('click', function(){ openItemSheet('edit', it); });
+
+    li.appendChild(main);
+    li.appendChild(edit);
+    els.list.appendChild(li);
+  });
+}
+
+/* ---------- toggle & celebrate ---------- */
+function onToggle(id){
+  var wasComplete = isComplete();
+  if (state.done[id]) delete state.done[id];
+  else state.done[id] = true;
+  syncCompletion();
+  save();
+
+  var li = null;
+  var nodes = els.list.children;
+  for (var i = 0; i < nodes.length; i++) {
+    if (nodes[i].getAttribute('data-id') === id) { li = nodes[i]; break; }
+  }
+  if (li) {
+    li.classList.toggle('done', !!state.done[id]);
+    var main = li.querySelector('.item-main');
+    if (main) main.setAttribute('aria-pressed', state.done[id] ? 'true' : 'false');
+  }
+  renderSummary();
+  if (!wasComplete && isComplete()) celebrate();
+}
+
+var confettiRAF = 0;
+function drawStar(ctx, cx, cy, spikes, outer, inner){
+  var rot = Math.PI / 2 * 3;
+  var step = Math.PI / spikes;
+  ctx.beginPath();
+  ctx.moveTo(cx, cy - outer);
+  for (var i = 0; i < spikes; i++) {
+    ctx.lineTo(cx + Math.cos(rot) * outer, cy + Math.sin(rot) * outer);
+    rot += step;
+    ctx.lineTo(cx + Math.cos(rot) * inner, cy + Math.sin(rot) * inner);
+    rot += step;
+  }
+  ctx.closePath();
+  ctx.fill();
+}
+function launchConfetti(){
+  var c = els.confetti;
+  var ctx = c.getContext('2d');
+  if (!ctx) return;
+  var dpr = Math.min(window.devicePixelRatio || 1, 2);
+  var W = window.innerWidth, H = window.innerHeight;
+  c.width = Math.round(W * dpr);
+  c.height = Math.round(H * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  var colors = ['#FFC46B','#FF9F7A','#F7A8B8','#8FD3B2','#9CCBEA','#FFD66B','#C8B6F0'];
+  var parts = [];
+  for (var i = 0; i < 150; i++) {
+    var side = (i % 2) ? 1 : -1;
+    parts.push({
+      x: W / 2 + side * (16 + Math.random() * 46),
+      y: H * 0.42 + (Math.random() - 0.5) * 30,
+      vx: side * (1.2 + Math.random() * 4.6),
+      vy: -(4 + Math.random() * 7.5),
+      g: 0.22 + Math.random() * 0.09,
+      w: 6 + Math.random() * 7,
+      h: 5 + Math.random() * 6,
+      rot: Math.random() * Math.PI * 2,
+      vr: (Math.random() - 0.5) * 0.36,
+      color: colors[(Math.random() * colors.length) | 0],
+      shape: Math.random() < 0.28 ? 'circle' : (Math.random() < 0.22 ? 'star' : 'rect'),
+      life: 0
+    });
+  }
+  var start = performance.now();
+  cancelAnimationFrame(confettiRAF);
+  function frame(t){
+    var elapsed = t - start;
+    ctx.clearRect(0, 0, W, H);
+    var alive = 0;
+    for (var i = 0; i < parts.length; i++) {
+      var p = parts[i];
+      p.life++;
+      p.vy += p.g;
+      p.vx *= 0.992;
+      p.vy *= 0.992;
+      p.x += p.vx;
+      p.y += p.vy;
+      p.rot += p.vr;
+      if (p.y < H + 30 && p.life < 400) alive++;
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot);
+      ctx.globalAlpha = Math.max(0, 1 - Math.max(0, p.life - 160) / 120);
+      ctx.fillStyle = p.color;
+      if (p.shape === 'circle') {
+        ctx.beginPath();
+        ctx.arc(0, 0, p.w / 2, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (p.shape === 'star') {
+        drawStar(ctx, 0, 0, 5, p.w * 0.78, p.w * 0.36);
+      } else {
+        ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+      }
+      ctx.restore();
+    }
+    if (alive > 0 && elapsed < 4200) confettiRAF = requestAnimationFrame(frame);
+    else ctx.clearRect(0, 0, W, H);
+  }
+  confettiRAF = requestAnimationFrame(frame);
+}
+function celebrate(){
+  els.cheerMsg.textContent = CHEERS[(Math.random() * CHEERS.length) | 0];
+  openOverlay(els.celebrate);
+  launchConfetti();
+  setTimeout(function(){ try { els.btnCheerClose.focus(); } catch(e) {} }, 80);
+}
+function closeCelebrate(){
+  closeOverlay(els.celebrate);
+}
+
+/* ---------- item sheet ---------- */
+var sheetMode = 'add';
+var editingId = null;
+var pickedEmoji = '⭐';
+var emojiButtons = [];
+
+function buildEmojiGrid(){
+  els.emojiGrid.innerHTML = '';
+  emojiButtons = [];
+  EMOJIS.forEach(function(em){
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'emoji-opt';
+    b.textContent = em;
+    b.setAttribute('aria-label', 'アイコン ' + em);
+    b.setAttribute('aria-pressed', 'false');
+    b.addEventListener('click', function(){
+      pickedEmoji = em;
+      updateEmojiSelection();
+    });
+    els.emojiGrid.appendChild(b);
+    emojiButtons.push(b);
+  });
+}
+function updateEmojiSelection(){
+  emojiButtons.forEach(function(b){
+    b.setAttribute('aria-pressed', b.textContent === pickedEmoji ? 'true' : 'false');
+  });
+}
+function openItemSheet(mode, item){
+  sheetMode = mode;
+  editingId = item ? item.id : null;
+  els.sheetTitle.textContent = mode === 'add' ? 'やることを ふやす' : 'やることを へんしゅう';
+  els.itemLabel.value = item ? item.label : '';
+  els.btnItemDelete.hidden = mode !== 'edit';
+  pickedEmoji = item ? item.emoji : EMOJIS[Math.floor(Math.random() * 8)];
+  updateEmojiSelection();
+  openOverlay(els.itemOverlay);
+  setTimeout(function(){ try { els.itemLabel.focus(); } catch(e) {} }, 120);
+}
+function closeItemSheet(){ closeOverlay(els.itemOverlay); }
+
+els.itemForm.addEventListener('submit', function(e){
+  e.preventDefault();
+  var label = clampStr(els.itemLabel.value, 24);
+  if (!label) {
+    els.itemLabel.focus();
+    els.itemLabel.classList.remove('shake');
+    void els.itemLabel.offsetWidth;
+    els.itemLabel.classList.add('shake');
+    return;
+  }
+  if (sheetMode === 'add') {
+    state.items.push({
+      id: 'it-' + Date.now().toString(36) + '-' + Math.floor(Math.random() * 46656).toString(36),
+      emoji: pickedEmoji,
+      label: label
+    });
+    syncCompletion();
+    save();
+    closeItemSheet();
+    buildList();
+    renderSummary();
+    toast('「' + label + '」を ついかしました');
+  } else if (sheetMode === 'edit') {
+    var it = findItem(editingId);
+    if (it) { it.emoji = pickedEmoji; it.label = label; }
+    syncCompletion();
+    save();
+    closeItemSheet();
+    buildList();
+    renderSummary();
+    toast('ほぞんしました');
+  }
+});
+els.btnItemDelete.addEventListener('click', function(){
+  var it = findItem(editingId);
+  if (!it) { closeItemSheet(); return; }
+  closeItemSheet();
+  askConfirm('「' + it.label + '」を リストから けしますか？', 'けす', function(){
+    state.items = state.items.filter(function(x){ return x.id !== it.id; });
+    delete state.done[it.id];
+    syncCompletion();
+    save();
+    buildList();
+    renderSummary();
+    toast('「' + it.label + '」を けしました');
+  });
+});
+els.btnItemClose.addEventListener('click', closeItemSheet);
+els.btnItemCancel.addEventListener('click', closeItemSheet);
+
+/* ---------- confirm ---------- */
+var confirmAction = null;
+function askConfirm(msg, okLabel, action){
+  els.confirmText.textContent = msg;
+  els.btnConfirmOk.textContent = okLabel || 'はい';
+  confirmAction = action;
+  openOverlay(els.confirmOverlay);
+  setTimeout(function(){ try { els.btnConfirmCancel.focus(); } catch(e) {} }, 80);
+}
+els.btnConfirmOk.addEventListener('click', function(){
+  var action = confirmAction;
+  confirmAction = null;
+  closeOverlay(els.confirmOverlay);
+  if (action) setTimeout(action, 20);
+});
+els.btnConfirmCancel.addEventListener('click', function(){
+  confirmAction = null;
+  closeOverlay(els.confirmOverlay);
+});
+
+/* ---------- reset today's checks ---------- */
+els.btnReset.addEventListener('click', function(){
+  if (doneCount() === 0) { toast('まだ チェックが ありません'); return; }
+  askConfirm('きょうの チェックを ぜんぶ もどしますか？', 'もどす', function(){
+    state.done = {};
+    delete state.history[state.date];
+    save();
+    buildList();
+    renderSummary();
+    toast('リセットしました');
+  });
+});
+
+/* ---------- settings ---------- */
+els.btnSettings.addEventListener('click', function(){
+  els.nameInput.value = state.name;
+  openOverlay(els.settingsOverlay);
+  setTimeout(function(){ try { els.nameInput.focus(); } catch(e) {} }, 120);
+});
+function closeSettings(){ closeOverlay(els.settingsOverlay); }
+els.btnSettingsClose.addEventListener('click', closeSettings);
+els.settingsForm.addEventListener('submit', function(e){
+  e.preventDefault();
+  state.name = clampStr(els.nameInput.value, 12);
+  save();
+  renderSummary();
+  closeSettings();
+  toast(state.name ? 'よびなを ほぞんしました' : 'ほぞんしました');
+});
+els.btnRestoreDefaults.addEventListener('click', function(){
+  closeSettings();
+  setTimeout(function(){
+    askConfirm('やることリストを さいしょの 8つに もどしますか？\n（チェックも クリアされます）', 'もどす', function(){
+      state.items = DEFAULT_ITEMS.map(function(it){ return {id: it.id, emoji: it.emoji, label: it.label}; });
+      state.done = {};
+      delete state.history[state.date];
+      save();
+      buildList();
+      renderSummary();
+      toast('さいしょの ルーティンに もどしました');
+    });
+  }, 220);
+});
+
+/* ---------- add button / celebrate close ---------- */
+els.btnAdd.addEventListener('click', function(){ openItemSheet('add', null); });
+els.btnCheerClose.addEventListener('click', closeCelebrate);
+
+/* ---------- backdrop click & escape ---------- */
+[els.itemOverlay, els.settingsOverlay, els.celebrate, els.confirmOverlay].forEach(function(ov){
+  ov.addEventListener('click', function(e){
+    if (e.target !== ov) return;
+    if (ov === els.confirmOverlay) { confirmAction = null; closeOverlay(ov); }
+    else if (ov === els.celebrate) closeCelebrate();
+    else if (ov === els.itemOverlay) closeItemSheet();
+    else if (ov === els.settingsOverlay) closeSettings();
+  });
+});
+document.addEventListener('keydown', function(e){
+  if (e.key !== 'Escape') return;
+  var top = topOverlay();
+  if (!top) return;
+  if (top === els.confirmOverlay) { confirmAction = null; closeOverlay(top); }
+  else if (top === els.celebrate) closeCelebrate();
+  else if (top === els.itemOverlay) closeItemSheet();
+  else if (top === els.settingsOverlay) closeSettings();
+});
+
+/* ---------- init ---------- */
+buildEmojiGrid();
+buildList();
+renderSummary();
+
+/* keep the date fresh if the page stays open past midnight */
+setInterval(function(){
+  var tk = dateKey();
+  if (state.date !== tk) {
+    state.date = tk;
+    state.done = {};
+    save();
+    buildList();
+    renderSummary();
+  }
+}, 60000);
+
+window.__asaTest = { state: function(){ return state; }, key: KEY };
+})();
+</script>
+</body>
+</html>
