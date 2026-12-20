@@ -1,0 +1,1806 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#E8CDA1">
+<meta name="description" content="おうち学習・終わったドリル図書館｜おわった ドリルを 本棚みたいに ならべて、むずかしかったこと・できるようになったことを 記録できる 無料の ウェブアプリ。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="おうち学習・終わったドリル図書館">
+<meta property="og:description" content="おわった ドリルを 本棚みたいに ならべて、成長を グラフで 見られる 無料アプリ。">
+<meta property="og:url" content="https://zerosalim-note.github.io/morning/study-log/">
+<meta name="twitter:card" content="summary">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ドリル図書館">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>おうち学習・終わったドリル図書館</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+/*
+  この画面がなりうるもの 三つ（材質も色も それぞれ違う）:
+  1. 子ども部屋のメープル材の本棚 — 明るい木の棚に、表紙を前に向けて ならんだドリルと 紙のラベル。
+  2. 図書館のカードカタログの引き出し — マニラ色の索引カードと インクのスタンプ。
+  3. 星のごほうびシール表 — 濃紺のボードに 金の星シール。
+  選んだもの: 1番のメープル材の本棚。おわったドリルは 子どもが目で見るトロフィーだから、本棚そのものを 画面にする。
+  地の色: 明るいメープル材(#E8CDA1)、棚板は 一段濃いウォールナット色(#BC8649)。
+  配置: ドリルが 棚の段ごとに 表紙で ずらりと ならび、段ごとに 棚板が 下を支える。見出しは 本棚にテープで貼った紙の名札、
+        成長グラフは 本棚の横に ピンで止めた記録用紙。
+  ダークモード: 同じ本棚の電気を消した状態 — ウォールナットの地(#2A1E14)に 紙のラベルだけ あたたかく残る。
+*/
+:root{
+  color-scheme: light;
+  --font-round: "Hiragino Maru Gothic ProN", "Hiragino Maru Gothic Pro", "M PLUS Rounded 1c", "Rounded Mplus 1c", "Hiragino Sans", "Yu Gothic UI", "Yu Gothic", "Noto Sans JP", "Meiryo", system-ui, sans-serif;
+  --wood: #E8CDA1;
+  --wood-grad-1: #EED7B0;
+  --wood-grad-2: #E5C796;
+  --grain: rgba(120, 78, 36, .055);
+  --board: #BC8649;
+  --board-edge: #ECCF9F;
+  --board-shade: rgba(74, 44, 14, .34);
+  --ink: #35210F;
+  --ink-2: #5A3F26;
+  --ink-3: #6B4A2B;
+  --paper: #FFF9EC;
+  --paper-line: rgba(90, 55, 20, .15);
+  --cover-label: #FFF7E4;
+  --cover-label-ink: #2C1B0B;
+  --accent: #B9552B;
+  --accent-ink: #FFFBEF;
+  --accent-press: #97431E;
+  --accent-text: #9C3F19;
+  --good: #1C5C43;
+  --good-soft: #E6F3EA;
+  --hard: #8F3D1A;
+  --hard-soft: #FBEDE0;
+  --memo: #54463A;
+  --memo-soft: #F1EADB;
+  --danger-text: #A02D1F;
+  --danger-bg: #A83222;
+  --danger-bg-ink: #FFF7F0;
+  --ring: #2F6DB5;
+  --shadow-paper: 0 8px 18px rgba(60, 35, 10, .16), 0 2px 4px rgba(60, 35, 10, .10);
+  --sheet: #FFF9EC;
+  --sheet-ink: #35210F;
+  --sheet-muted: #6B5138;
+  --sheet-line: rgba(90, 55, 20, .16);
+  --input-bg: #FFFDF6;
+  --input-ink: #35210F;
+  --input-line: rgba(90, 55, 20, .26);
+  --chip-bg: rgba(255, 249, 236, .72);
+  --chip-ink: #5A3F26;
+  --chip-line: rgba(90, 55, 20, .16);
+  --chip-active-bg: #35210F;
+  --chip-active-ink: #F7E7C8;
+  --slot-bg: rgba(255, 249, 236, .16);
+  --slot-line: rgba(90, 55, 20, .38);
+  --slot-press: rgba(255, 249, 236, .28);
+  --tab-bg: rgba(70, 42, 14, .20);
+  --star-on: #B87408;
+  --star-off: rgba(120, 80, 40, .28);
+  --toast-bg: #2E1D0E;
+  --toast-ink: #FFF4DF;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    color-scheme: dark;
+    --wood: #2A1E14;
+    --wood-grad-1: #31241A;
+    --wood-grad-2: #271C13;
+    --grain: rgba(255, 225, 180, .035);
+    --board: #5A4028;
+    --board-edge: #7A5A38;
+    --board-shade: rgba(0, 0, 0, .5);
+    --ink: #F4E6D0;
+    --ink-2: #D8C0A0;
+    --ink-3: #BFA585;
+    --paper: #3A2B1D;
+    --paper-line: rgba(255, 235, 200, .15);
+    --cover-label: #FFF7E4;
+    --cover-label-ink: #2C1B0B;
+    --accent: #C9572C;
+    --accent-ink: #FFFBEF;
+    --accent-press: #9C3D19;
+    --accent-text: #F0A46E;
+    --good: #9FD8BC;
+    --good-soft: #1D3328;
+    --hard: #F0B48C;
+    --hard-soft: #3A2517;
+    --memo: #CDBBA4;
+    --memo-soft: #322A21;
+    --danger-text: #F29A86;
+    --danger-bg: #C24B37;
+    --danger-bg-ink: #FFF7F0;
+    --ring: #FFD37A;
+    --shadow-paper: 0 8px 18px rgba(0, 0, 0, .35), 0 2px 4px rgba(0, 0, 0, .25);
+    --sheet: #33261A;
+    --sheet-ink: #F5E6CF;
+    --sheet-muted: #C6AE8E;
+    --sheet-line: rgba(255, 235, 200, .16);
+    --input-bg: #3F2F20;
+    --input-ink: #F7EAD5;
+    --input-line: rgba(255, 235, 200, .22);
+    --chip-bg: rgba(32, 22, 12, .55);
+    --chip-ink: #E1CAAA;
+    --chip-line: rgba(255, 235, 200, .16);
+    --chip-active-bg: #F4E6D0;
+    --chip-active-ink: #2A1E14;
+    --slot-bg: rgba(255, 235, 200, .05);
+    --slot-line: rgba(255, 235, 200, .32);
+    --slot-press: rgba(255, 235, 200, .14);
+    --tab-bg: rgba(0, 0, 0, .35);
+    --star-on: #FFD166;
+    --star-off: rgba(255, 235, 200, .25);
+    --toast-bg: #F4E6D0;
+    --toast-ink: #2A1E14;
+  }
+}
+
+*, *::before, *::after{ box-sizing: border-box; }
+html{ -webkit-text-size-adjust: 100%; }
+html, body{
+  margin: 0; padding: 0; min-height: 100%;
+}
+body{
+  font-family: var(--font-round);
+  color: var(--ink);
+  font-size: 15.5px;
+  line-height: 1.45;
+  background-color: var(--wood);
+  background-image:
+    repeating-linear-gradient(92deg, var(--grain) 0 2px, transparent 2px 11px, rgba(120, 78, 36, .03) 11px 13px, transparent 13px 29px),
+    linear-gradient(180deg, var(--wood-grad-1) 0%, var(--wood-grad-2) 100%);
+  background-attachment: fixed;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+body.modal-open{ overflow: hidden; }
+h1, h2, h3, p, ul, li, figure{ margin: 0; padding: 0; }
+button{ font: inherit; color: inherit; border: 0; background: none; cursor: pointer; touch-action: manipulation; }
+input, textarea{ font: inherit; }
+[hidden]{ display: none !important; }
+:focus-visible{ outline: 3px solid var(--ring); outline-offset: 2px; }
+
+.app{
+  max-width: 920px;
+  margin: 0 auto;
+  padding: calc(10px + env(safe-area-inset-top)) 16px calc(44px + env(safe-area-inset-bottom));
+}
+
+/* ---------- 見出し: 本棚にテープで貼った紙の名札 ---------- */
+.topbar{
+  display: flex; align-items: flex-start; gap: 12px;
+  padding-top: 8px;
+}
+.nameplate{
+  position: relative;
+  flex: 1 1 auto; min-width: 0;
+  background: var(--paper);
+  color: var(--ink);
+  border-radius: 14px;
+  padding: 13px 16px 12px;
+  box-shadow: var(--shadow-paper);
+}
+.nameplate::before{
+  content: "";
+  position: absolute; top: -9px; left: 50%;
+  width: 58px; height: 17px;
+  transform: translateX(-50%) rotate(-2deg);
+  background: rgba(255, 228, 150, .82);
+  border-left: 1px dashed rgba(140, 100, 30, .35);
+  border-right: 1px dashed rgba(140, 100, 30, .35);
+  box-shadow: 0 1px 2px rgba(60, 35, 10, .18);
+}
+.nameplate h1{
+  font-family: var(--font-round);
+  font-size: 25px; line-height: 1.18; letter-spacing: -.01em;
+  word-break: keep-all;
+}
+.nameplate .sub{
+  margin-top: 3px;
+  font-size: 12.5px; font-weight: 700; color: var(--ink-2);
+  word-break: keep-all;
+}
+.add-btn{
+  flex: 0 0 auto;
+  width: 50px; height: 50px;
+  border-radius: 50%;
+  background: var(--accent); color: var(--accent-ink);
+  display: grid; place-items: center;
+  box-shadow: 0 4px 0 var(--accent-press), 0 8px 16px rgba(60, 30, 10, .25);
+  transition: transform .12s ease, box-shadow .12s ease;
+}
+.add-btn svg{ width: 26px; height: 26px; }
+.add-btn:active{ transform: translateY(3px); box-shadow: 0 1px 0 var(--accent-press), 0 4px 8px rgba(60, 30, 10, .22); }
+
+/* ---------- 画面の切りかえタブ ---------- */
+.tabs{
+  margin-top: 14px;
+  display: grid; grid-template-columns: 1fr 1fr; gap: 4px;
+  padding: 4px;
+  background: var(--tab-bg);
+  border-radius: 999px;
+}
+.tab{
+  min-height: 44px;
+  border-radius: 999px;
+  font-family: var(--font-round);
+  font-size: 16px; font-weight: 400;
+  color: var(--ink-2);
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+}
+.tab svg{ width: 18px; height: 18px; }
+.tab[aria-selected="true"]{
+  background: var(--paper); color: var(--ink);
+  box-shadow: 0 2px 6px rgba(60, 35, 10, .20);
+}
+
+/* ---------- 教科フィルター ---------- */
+.filters{
+  display: flex; flex-wrap: wrap; gap: 8px;
+  margin: 14px 0 4px;
+  padding: 0;
+}
+.chip{
+  flex: 0 0 auto;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: var(--chip-bg);
+  color: var(--chip-ink);
+  border: 1.5px solid var(--chip-line);
+  font-size: 13.5px; font-weight: 800;
+  display: inline-flex; align-items: center; gap: 6px;
+  white-space: nowrap;
+  transition: transform .1s ease, background .12s ease;
+}
+.chip:active{ transform: scale(.96); }
+.chip[aria-pressed="true"]{
+  background: var(--chip-active-bg); color: var(--chip-active-ink);
+  border-color: var(--chip-active-bg);
+}
+.chip .chip-n{
+  font-variant-numeric: tabular-nums;
+  font-size: 12px; font-weight: 800;
+  opacity: .72;
+}
+
+/* ---------- 本棚 ---------- */
+main{ min-width: 0; }
+.shelf{
+  margin-top: 12px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  grid-auto-rows: 168px;
+  column-gap: 12px;
+  row-gap: 36px;
+  padding: 4px 4px 36px;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0, transparent 172px,
+    var(--board-edge) 172px, var(--board-edge) 175px,
+    var(--board) 175px, var(--board) 189px,
+    var(--board-shade) 189px, var(--board-shade) 198px,
+    transparent 198px, transparent 208px
+  );
+  background-origin: border-box;
+  background-repeat: repeat;
+}
+.shelf.is-empty{
+  display: block;
+  background-image: none;
+  padding: 8px 0 0;
+}
+.empty-card{
+  background: var(--paper);
+  border-radius: 20px;
+  padding: 26px 20px 24px;
+  text-align: center;
+  box-shadow: var(--shadow-paper);
+}
+.empty-title{
+  font-family: var(--font-round);
+  font-size: 19px; color: var(--ink);
+}
+.empty-sub{
+  margin-top: 4px;
+  font-size: 13.5px; color: var(--ink-2); font-weight: 600;
+  word-break: keep-all;
+}
+.empty-card .btn{ margin: 16px auto 0; }
+
+.cover, .book{
+  position: relative;
+  border-radius: 3px 10px 10px 3px;
+  background: var(--cover, #2E63A8);
+  color: #fff;
+  overflow: hidden;
+  box-shadow: 0 8px 14px rgba(45, 25, 8, .30), inset 0 0 0 1px rgba(0, 0, 0, .06);
+}
+.cover::before, .book::before{
+  content: "";
+  position: absolute; inset: 0 auto 0 0; width: 12px;
+  background: linear-gradient(90deg, rgba(0, 0, 0, .32), rgba(0, 0, 0, .12) 60%, rgba(255, 255, 255, .18));
+  border-right: 1px solid rgba(0, 0, 0, .14);
+  z-index: 1;
+}
+.cover::after, .book::after{
+  content: "";
+  position: absolute; left: 0; right: 0; top: 0; height: 2px;
+  background: rgba(255, 255, 255, .22);
+  z-index: 1;
+}
+.book{
+  display: block; width: 100%; height: 100%;
+  padding: 0; text-align: left;
+  transition: transform .16s ease, box-shadow .16s ease;
+}
+@media (hover: hover){
+  .book:hover{ transform: translateY(-4px) rotate(-.4deg); box-shadow: 0 13px 20px rgba(45, 25, 8, .34), inset 0 0 0 1px rgba(0, 0, 0, .06); }
+}
+.book:active{ transform: translateY(3px) scale(.97); box-shadow: 0 3px 6px rgba(45, 25, 8, .30); }
+.book.just-added{ animation: bookIn .42s cubic-bezier(.2, .9, .3, 1.25); }
+@keyframes bookIn{
+  0%{ transform: translateY(-16px) scale(.9) rotate(-2deg); opacity: 0; }
+  100%{ transform: none; opacity: 1; }
+}
+.book-inner{
+  position: relative; z-index: 2;
+  display: flex; flex-direction: column;
+  height: 100%; min-width: 0;
+  padding: 10px 8px 8px 19px;
+  gap: 6px;
+}
+.book-label{
+  flex: 1 1 auto; min-height: 0;
+  display: flex; flex-direction: column; gap: 4px;
+  background: var(--cover-label); color: var(--cover-label-ink);
+  border-radius: 3px;
+  padding: 6px 6px 5px;
+  overflow: hidden;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .25);
+}
+.book-subject{
+  display: flex; align-items: center; gap: 4px;
+  font-size: 10px; font-weight: 800; letter-spacing: .01em;
+  color: rgba(44, 27, 11, .78);
+  white-space: nowrap;
+}
+.sdot{
+  flex: 0 0 auto;
+  width: 7px; height: 7px; border-radius: 2px;
+  display: inline-block;
+}
+.sample-flag{
+  margin-left: auto;
+  font-size: 9px; font-weight: 800;
+  padding: 1px 5px;
+  border-radius: 999px;
+  background: #F1DFBC; color: #7A5323;
+  letter-spacing: 0;
+}
+.book-title{
+  font-family: var(--font-round);
+  font-size: 14px; font-weight: 400; line-height: 1.2;
+  letter-spacing: -.01em;
+  word-break: keep-all; overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-line-clamp: 5;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.label-lines{
+  flex: 1 1 auto;
+  min-height: 0;
+  margin: 1px -1px 0;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0, transparent 11px,
+    rgba(120, 82, 40, .14) 11px, rgba(120, 82, 40, .14) 12px
+  );
+}
+.book-meta{
+  flex: 0 0 auto;
+  display: flex; align-items: center; justify-content: space-between; gap: 4px;
+  min-width: 0;
+  font-size: 10px; font-weight: 800;
+  color: #fff;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, .28);
+}
+.stars{ letter-spacing: -1px; font-size: 10.5px; white-space: nowrap; }
+.stars .off{ opacity: .45; }
+.book-date{ font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* 新しい記録を おく 空きスペース */
+.add-slot{
+  height: 100%; width: 100%;
+  border-radius: 3px 10px 10px 3px;
+  border: 2px dashed var(--slot-line);
+  background: var(--slot-bg);
+  color: var(--ink-2);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+  font-family: var(--font-round);
+  font-size: 13px; line-height: 1.25; text-align: center;
+  transition: transform .12s ease, background .12s ease;
+  padding: 0 4px;
+  word-break: keep-all;
+}
+.add-slot .add-plus{
+  width: 36px; height: 36px; border-radius: 50%;
+  background: var(--accent); color: var(--accent-ink);
+  display: grid; place-items: center;
+  font-size: 22px; line-height: 1; font-family: var(--font-round); font-weight: 500;
+  box-shadow: 0 3px 0 var(--accent-press);
+}
+.add-slot:active{ transform: translateY(3px) scale(.97); background: var(--slot-press); }
+.shelf-foot{
+  margin: 14px 4px 0;
+  font-size: 12.5px; font-weight: 700;
+  color: var(--ink-3);
+  text-align: center;
+  word-break: keep-all;
+}
+
+/* ---------- 成長グラフ ---------- */
+.stats-head{
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  margin: 18px 4px 10px;
+  flex-wrap: wrap;
+}
+.stats-head h2{
+  font-family: var(--font-round);
+  font-size: 21px; font-weight: 400; color: var(--ink);
+}
+.year-badge{
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--paper); color: var(--ink-2);
+  font-size: 13px; font-weight: 800;
+  box-shadow: 0 2px 6px rgba(60, 35, 10, .14);
+  font-variant-numeric: tabular-nums;
+}
+.year-chips{ display: flex; gap: 6px; flex-wrap: wrap; }
+.year-chip{
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: var(--chip-bg); color: var(--chip-ink);
+  border: 1.5px solid var(--chip-line);
+  font-size: 13px; font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.year-chip[aria-pressed="true"]{
+  background: var(--chip-active-bg); color: var(--chip-active-ink);
+  border-color: var(--chip-active-bg);
+}
+.stat-hero{
+  display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
+}
+.stat-card{
+  position: relative;
+  background: var(--paper);
+  border-radius: 18px;
+  padding: 15px 16px 14px;
+  box-shadow: var(--shadow-paper);
+  min-width: 0;
+}
+.stat-card::before{
+  content: "";
+  position: absolute; top: -7px; left: 22px;
+  width: 44px; height: 14px;
+  transform: rotate(-3deg);
+  background: rgba(255, 228, 150, .82);
+  box-shadow: 0 1px 2px rgba(60, 35, 10, .14);
+}
+.stat-label{
+  display: block;
+  font-size: 12.5px; font-weight: 800; color: var(--ink-2);
+  word-break: keep-all;
+}
+.stat-num{
+  display: flex; align-items: baseline; gap: 4px;
+  margin-top: 2px;
+  font-family: var(--font-round);
+  font-size: 40px; font-weight: 400; line-height: 1.05;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.stat-num small{ font-size: 15px; font-family: var(--font-round); font-weight: 800; color: var(--ink-2); }
+.stats-summary{
+  margin: 10px 6px 0;
+  font-size: 12.5px; font-weight: 700; color: var(--ink-3);
+  text-align: center;
+  word-break: keep-all;
+}
+.stats-summary b{ color: var(--ink); }
+
+.paper-card{
+  position: relative;
+  background: var(--paper);
+  border-radius: 18px;
+  padding: 16px 16px 14px;
+  box-shadow: var(--shadow-paper);
+  margin-top: 14px;
+}
+.paper-card h3{
+  display: flex; align-items: baseline; justify-content: space-between; gap: 8px;
+  margin-bottom: 10px;
+  font-family: var(--font-round);
+  font-size: 17px; font-weight: 400; color: var(--ink);
+  word-break: keep-all;
+}
+.paper-card h3 .h3-sub{
+  flex: 0 0 auto;
+  font-family: var(--font-round);
+  font-size: 12px; font-weight: 700; color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+.ratio-row{
+  display: grid;
+  grid-template-columns: 86px minmax(0, 1fr) 70px;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 0;
+}
+.ratio-name{
+  display: flex; align-items: center; gap: 6px;
+  font-size: 13px; font-weight: 800; color: var(--ink);
+  white-space: nowrap; min-width: 0;
+}
+.rdot{ flex: 0 0 auto; width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+.ratio-track{
+  height: 12px; border-radius: 999px;
+  background: rgba(90, 55, 20, .13);
+  overflow: hidden;
+}
+.ratio-fill{
+  display: block; height: 100%; min-width: 0;
+  border-radius: 999px;
+  transition: width .45s cubic-bezier(.2, .8, .3, 1);
+}
+.ratio-val{
+  text-align: right;
+  font-size: 12px; font-weight: 700; color: var(--ink-2);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.month-chart{
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 3px;
+  align-items: end;
+}
+.mcol{
+  display: flex; flex-direction: column; align-items: center; gap: 3px;
+  min-width: 0;
+}
+.mcount{
+  min-height: 14px;
+  font-size: 10.5px; font-weight: 800; color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+.mbar-wrap{
+  height: 96px; width: 100%;
+  display: flex; align-items: flex-end; justify-content: center;
+  border-bottom: 1.5px solid rgba(90, 55, 20, .20);
+}
+.mbar{
+  width: 66%; max-width: 16px;
+  border-radius: 5px 5px 2px 2px;
+  background: var(--board);
+}
+.mbar.has{ min-height: 7px; }
+.mbar.zero{ height: 2px; background: rgba(90, 55, 20, .20); }
+.mbar.now{ background: var(--accent); }
+.mlabel{
+  font-size: 10.5px; font-weight: 700; color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+.mcol.now .mlabel{ color: var(--accent-text); font-weight: 800; }
+.pf-item{
+  padding: 11px 0 3px;
+  border-top: 1px dashed var(--paper-line);
+}
+.pf-item:first-of-type{ border-top: 0; padding-top: 2px; }
+.pf-meta{
+  display: flex; align-items: center; flex-wrap: wrap; gap: 6px;
+  margin-bottom: 5px;
+  font-size: 11.5px; font-weight: 800; color: var(--ink-3);
+}
+.pf-sub{
+  display: inline-flex; align-items: center;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--sc, #555);
+  color: #fff;
+  font-size: 10.5px; font-weight: 800;
+  white-space: nowrap;
+}
+.pf-book{ color: var(--ink-2); font-weight: 800; word-break: keep-all; overflow-wrap: anywhere; }
+.pf-date{ margin-left: auto; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pf-text{
+  font-size: 14px; font-weight: 600; line-height: 1.55; color: var(--ink);
+  white-space: pre-wrap; overflow-wrap: anywhere;
+}
+.empty-mini{
+  padding: 4px 0 6px;
+  font-size: 13.5px; font-weight: 600; color: var(--ink-3);
+  word-break: keep-all;
+}
+.cover-legend{
+  margin: 16px 6px 0;
+  text-align: center;
+  font-size: 12px; font-weight: 600; color: var(--ink-3);
+  word-break: keep-all;
+}
+
+/* ---------- モーダル ---------- */
+.overlay{
+  position: fixed; inset: 0; z-index: 100;
+  background: rgba(25, 14, 4, .54);
+  display: flex; align-items: flex-end; justify-content: center;
+}
+@media (min-width: 640px){
+  .overlay{ align-items: center; padding: 24px; }
+}
+.sheet{
+  position: relative;
+  width: 100%; max-width: 560px;
+  max-height: 92dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  background: var(--sheet); color: var(--sheet-ink);
+  border-radius: 24px 24px 0 0;
+  padding: 14px 18px calc(20px + env(safe-area-inset-bottom));
+  box-shadow: 0 -10px 40px rgba(0, 0, 0, .35);
+  animation: sheetUp .24s cubic-bezier(.2, .9, .3, 1);
+  outline: none;
+}
+.sheet::before{
+  content: "";
+  display: block;
+  width: 40px; height: 4px;
+  margin: 0 auto 10px;
+  border-radius: 999px;
+  background: var(--sheet-line);
+}
+@media (min-width: 640px){
+  .sheet{ border-radius: 24px; padding: 22px 22px 22px; animation: popIn .2s ease-out; }
+  .sheet::before{ display: none; }
+}
+@keyframes sheetUp{ from{ transform: translateY(44px); opacity: .5; } to{ transform: none; opacity: 1; } }
+@keyframes popIn{ from{ transform: scale(.96); opacity: 0; } to{ transform: none; opacity: 1; } }
+.sheet-head{
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  margin-bottom: 12px;
+}
+.sheet-title{
+  font-family: var(--font-round);
+  font-size: 21px; font-weight: 400; color: var(--sheet-ink);
+  word-break: keep-all;
+}
+.icon-close{
+  flex: 0 0 auto;
+  width: 44px; height: 44px;
+  border-radius: 50%;
+  display: grid; place-items: center;
+  background: rgba(90, 55, 20, .08);
+  color: var(--sheet-ink);
+  font-size: 22px; line-height: 1;
+}
+.icon-close svg{ width: 20px; height: 20px; }
+.icon-close.floating{ position: absolute; top: 12px; right: 12px; z-index: 5; }
+
+.detail-top{
+  display: flex; gap: 14px; align-items: flex-start;
+  padding-right: 34px;
+}
+.detail-cover{
+  flex: 0 0 104px; width: 104px; height: 150px;
+  border-radius: 3px 10px 10px 3px;
+  background: var(--cover);
+  position: relative; overflow: hidden;
+  box-shadow: 0 10px 18px rgba(45, 25, 8, .30), inset 0 0 0 1px rgba(0, 0, 0, .05);
+}
+.detail-cover .book-inner{ padding: 10px 7px 8px 19px; }.detail-info{ min-width: 0; flex: 1 1 auto; }
+.detail-tag{
+  display: inline-block;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--sc, #555);
+  color: #fff;
+  font-size: 11px; font-weight: 800;
+}
+.detail-title{
+  margin-top: 6px;
+  font-family: var(--font-round);
+  font-size: 20px; font-weight: 400; line-height: 1.25;
+  color: var(--sheet-ink);
+  word-break: keep-all; overflow-wrap: anywhere;
+}
+.detail-date{
+  margin-top: 5px;
+  font-size: 12.5px; font-weight: 700; color: var(--sheet-muted);
+  font-variant-numeric: tabular-nums;
+}
+.detail-rating{
+  margin-top: 6px;
+  display: flex; align-items: center; flex-wrap: wrap; gap: 6px;
+}
+.stars.big{ font-size: 17px; letter-spacing: 0; }
+.stars.big .on-star{ color: var(--star-on); }
+.stars.big .off{ opacity: 1; color: var(--star-off); }
+.rating-word{ font-size: 12.5px; font-weight: 800; color: var(--sheet-muted); }
+.sample-note{
+  margin-top: 8px;
+  font-size: 11.5px; font-weight: 600; line-height: 1.45;
+  color: var(--sheet-muted);
+  word-break: keep-all;
+}
+.notes{ display: grid; gap: 9px; margin-top: 16px; }
+.note{
+  border-radius: 14px;
+  padding: 11px 13px 12px;
+}
+.note h3{
+  font-family: var(--font-round);
+  font-size: 14px; font-weight: 400;
+  margin-bottom: 3px;
+}
+.note p{
+  font-size: 14.5px; font-weight: 600; line-height: 1.55;
+  white-space: pre-wrap; overflow-wrap: anywhere;
+}
+.note .muted{ font-weight: 600; opacity: .62; }
+.note.hard{ background: var(--hard-soft); color: var(--sheet-ink); }
+.note.hard h3{ color: var(--hard); }
+.note.good{ background: var(--good-soft); color: var(--sheet-ink); }
+.note.good h3{ color: var(--good); }
+.note.memo{ background: var(--memo-soft); color: var(--sheet-ink); }
+.note.memo h3{ color: var(--memo); }
+
+.sheet-actions{
+  display: flex; gap: 10px; justify-content: flex-end;
+  margin-top: 16px;
+}
+.sheet-actions .btn{ flex: 1 1 0; }
+@media (min-width: 520px){
+  .sheet-actions .btn{ flex: 0 0 auto; min-width: 112px; }
+}
+.btn{
+  min-height: 48px;
+  padding: 0 18px;
+  border-radius: 14px;
+  border: 1.5px solid var(--sheet-line);
+  background: transparent;
+  color: var(--sheet-ink);
+  font-family: var(--font-round);
+  font-size: 15.5px; font-weight: 400;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  white-space: nowrap;
+  transition: transform .1s ease, box-shadow .1s ease, background .12s ease;
+}
+.btn:active{ transform: translateY(2px); }
+.btn.primary{
+  background: var(--accent); color: var(--accent-ink);
+  border-color: transparent;
+  box-shadow: 0 4px 0 var(--accent-press);
+}
+.btn.primary:active{ box-shadow: 0 2px 0 var(--accent-press); }
+.btn.danger{
+  background: var(--danger-bg); color: var(--danger-bg-ink);
+  border-color: transparent;
+  box-shadow: 0 4px 0 rgba(0, 0, 0, .22);
+}
+.btn.danger:active{ box-shadow: 0 2px 0 rgba(0, 0, 0, .22); }
+.btn.ghost-danger{ color: var(--danger-text); border-color: currentColor; }
+
+.confirm-box{
+  margin-top: 16px;
+  padding: 13px 14px 14px;
+  border-radius: 14px;
+  background: var(--hard-soft);
+  border: 1.5px solid rgba(160, 45, 31, .28);
+}
+.confirm-text{
+  font-size: 14.5px; font-weight: 800; color: var(--sheet-ink);
+  text-align: center;
+  line-height: 1.4;
+}
+.confirm-text span{ font-size: 12.5px; font-weight: 600; color: var(--sheet-muted); }
+.confirm-box .sheet-actions{ margin-top: 12px; }
+
+/* ---------- 記録の 追加・編集フォーム ---------- */
+#bookForm{ display: grid; gap: 13px; }
+.field{ display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.field > label, .field > .label, .pick-field > legend{
+  font-size: 12.5px; font-weight: 800; color: var(--sheet-muted);
+  padding: 0;
+}
+fieldset.field{ border: 0; margin: 0; padding: 0; min-width: 0; }
+fieldset.field > legend{ margin-bottom: 6px; }
+.field.grow{ flex: 1 1 auto; }
+.edit-hero{ display: flex; gap: 12px; align-items: flex-start; }
+.preview-cover{
+  flex: 0 0 82px; width: 82px; height: 120px;
+  border-radius: 3px 8px 8px 3px;
+  background: var(--cover, #2E63A8);
+  position: relative; overflow: hidden;
+  box-shadow: 0 6px 12px rgba(45, 25, 8, .28);
+  padding: 8px 6px 6px 15px;
+  display: flex;
+}
+.preview-cover::before{
+  content: "";
+  position: absolute; inset: 0 auto 0 0; width: 9px;
+  background: linear-gradient(90deg, rgba(0, 0, 0, .32), rgba(0, 0, 0, .12) 60%, rgba(255, 255, 255, .18));
+}
+.preview-label{
+  position: relative;
+  width: 100%;
+  display: flex; flex-direction: column; gap: 3px;
+  background: var(--cover-label); color: var(--cover-label-ink);
+  border-radius: 2px;
+  padding: 5px 5px;
+  overflow: hidden;
+}
+.preview-cover .book-subject{ font-size: 9px; }
+.preview-cover .book-title{ font-size: 12.5px; -webkit-line-clamp: 4; }
+.preview-cover .book-title.placeholder{ opacity: .45; }
+
+input[type="text"], input[type="date"], textarea{
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1.5px solid var(--input-line);
+  background: var(--input-bg);
+  color: var(--input-ink);
+  font-size: 15.5px;
+  line-height: 1.4;
+  -webkit-appearance: none; appearance: none;
+}
+input::placeholder, textarea::placeholder{ color: var(--sheet-muted); opacity: .72; }
+textarea{ min-height: 66px; resize: vertical; line-height: 1.5; }
+input[aria-invalid="true"], textarea[aria-invalid="true"]{ border-color: var(--danger-text); }
+.field-error{ font-size: 12px; font-weight: 700; color: var(--danger-text); }
+
+.subject-picker{
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px;
+}
+@media (min-width: 520px){
+  .subject-picker{ grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+.subj-btn{
+  min-height: 44px;
+  padding: 0 4px;
+  border-radius: 12px;
+  border: 1.5px solid var(--input-line);
+  background: var(--input-bg);
+  color: var(--sheet-ink);
+  font-size: 13px; font-weight: 800;
+  display: flex; align-items: center; justify-content: center; gap: 5px;
+  white-space: nowrap;
+}
+.subj-btn i{
+  flex: 0 0 auto;
+  width: 9px; height: 9px; border-radius: 2px;
+  background: var(--sc);
+  display: inline-block;
+}
+.subj-btn[aria-pressed="true"]{
+  background: var(--sc); border-color: var(--sc); color: #fff;
+  box-shadow: 0 3px 0 rgba(0, 0, 0, .18);
+}
+.subj-btn[aria-pressed="true"] i{ background: #fff; }
+@media (max-width: 350px){
+  .subject-picker{ grid-template-columns: 1fr; }
+}
+.field-row{ display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-start; }
+.date-field{ flex: 1 1 150px; min-width: 0; }
+.star-field{ flex: 1 1 200px; min-width: 0; }
+.star-picker{ display: flex; gap: 0; margin-left: -8px; }
+.star-btn{
+  width: 44px; height: 44px;
+  display: grid; place-items: center;
+  font-size: 27px; line-height: 1;
+  color: var(--star-off);
+  border-radius: 10px;
+  transition: transform .12s ease, color .12s ease;
+}
+.star-btn.on{ color: var(--star-on); }
+.star-btn:active{ transform: scale(1.2); }
+.star-word{
+  margin-top: -2px;
+  font-size: 12px; font-weight: 800; color: var(--sheet-muted);
+  min-height: 16px;
+}
+
+/* ---------- トースト ---------- */
+.toast{
+  position: fixed; left: 50%;
+  bottom: calc(22px + env(safe-area-inset-bottom));
+  transform: translate(-50%, 18px);
+  z-index: 200;
+  max-width: calc(100vw - 32px);
+  padding: 11px 18px;
+  border-radius: 999px;
+  background: var(--toast-bg); color: var(--toast-ink);
+  font-size: 13.5px; font-weight: 800;
+  white-space: nowrap;
+  opacity: 0; pointer-events: none;
+  transition: opacity .2s ease, transform .2s ease;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, .3);
+}
+.toast.show{ opacity: 1; transform: translate(-50%, 0); }
+
+@media (min-width: 700px){
+  .nameplate h1{ font-size: 28px; }
+  .shelf{ grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); }
+}
+@media (prefers-reduced-motion: reduce){
+  *, *::before, *::after{ animation-duration: .001ms !important; transition-duration: .001ms !important; }
+}
+
+/* ---------- 日本語版の 調整 ---------- */
+body{ font-size: 15px; }
+.nameplate h1{ font-size: clamp(19px, 5.1vw, 26px); line-height: 1.25; }
+.book-title{ font-weight: 800; letter-spacing: .01em; line-height: 1.25; }
+.tab, .btn, .sheet-title, .detail-title, .note h3, .paper-card h3, .stats-head h2,
+.empty-title, .stat-num, .add-slot, .detail-title{ font-weight: 800; }
+.stat-num{ letter-spacing: .01em; }
+.book-subject{ overflow: hidden; }
+@supports (word-break: auto-phrase){
+  .book-title, .pf-book{ word-break: auto-phrase; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="nameplate">
+      <h1>おうち学習・終わったドリル図書館</h1>
+      <p class="sub">おわった ドリルを ずらりと ならべる 本棚</p>
+    </div>
+    <button type="button" class="add-btn" data-act="add" aria-label="新しい記録を追加">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+    </button>
+  </header>
+
+  <div class="tabs" role="tablist" aria-label="画面の 切りかえ">
+    <button type="button" class="tab" role="tab" id="tab-shelf" aria-selected="true" aria-controls="viewShelf" data-act="tab" data-tab="shelf">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v18H6.5A2.5 2.5 0 0 1 4 18.5z"/><path d="M4 18.5A2.5 2.5 0 0 1 6.5 16H20"/></svg>
+      本棚
+    </button>
+    <button type="button" class="tab" role="tab" id="tab-stats" aria-selected="false" aria-controls="viewStats" data-act="tab" data-tab="stats" tabindex="-1">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V4"/><path d="M4 20h16"/><path d="M8 16v-5M13 16V7M18 16v-8"/></svg>
+      成長グラフ
+    </button>
+  </div>
+
+  <main>
+    <section id="viewShelf" role="tabpanel" aria-labelledby="tab-shelf">
+      <div class="filters" id="filters" role="group" aria-label="教科で しぼりこむ"></div>
+      <div class="shelf" id="shelf"></div>
+      <p class="shelf-foot" id="shelfFoot"></p>
+    </section>
+    <section id="viewStats" role="tabpanel" aria-labelledby="tab-stats" hidden>
+      <div id="statsRoot"></div>
+    </section>
+  </main>
+</div>
+
+<div class="overlay" id="overlay" hidden>
+  <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" tabindex="-1"></div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  'use strict';
+
+  var PREFIX = 'ouchi_drill:';
+  var SEED_KEY = 'ouchi_drill_seeded';
+  var UI_KEY = 'ouchi_ui';
+  var WD = ['日', '月', '火', '水', '木', '金', '土'];
+
+  var SUBJECTS = [
+    { id: 'sansu',   name: '算数',        color: '#2E63A8', covers: ['#2E63A8', '#3A72BD', '#275A96'] },
+    { id: 'kokugo',  name: '国語',        color: '#B9452F', covers: ['#B9452F', '#C7563F', '#A53B27'] },
+    { id: 'eigo',    name: '英語',        color: '#23705F', covers: ['#23705F', '#2B806D', '#1C6152'] },
+    { id: 'dokusho', name: '読書・その他', color: '#6B4694', covers: ['#6B4694', '#7A55A4', '#5D3C85'] }
+  ];
+
+  var RATING_WORDS = ['まだ なし', 'よく がんばったね', 'あと すこし！', 'できた！', 'よく できた！', 'さいこう！'];
+
+  var SAMPLES = [
+    {
+      id: 'sample-1',
+      title: '毎日のドリル 算数 3年',
+      subject: 'sansu',
+      date: '2026-12-14',
+      rating: 5,
+      hard: 'くり上がりの ある ひっ算で、くらいを まちがえやすい',
+      good: 'かけ算の ひっ算が、はやく できるように なった！',
+      memo: '3学期の まとめテスト、100点だった！',
+      sample: true
+    },
+    {
+      id: 'sample-2',
+      title: 'ハイレベ100 小学3年 読解',
+      subject: 'kokugo',
+      date: '2026-11-28',
+      rating: 4,
+      hard: 'ながい お話で、だれが なにをしたのかを 見つけるのが たいへんだった',
+      good: 'だいじな ところに 線を ひきながら 読めるように なった',
+      memo: 'まいにち 2ページずつ がんばった',
+      sample: true
+    }
+  ];
+
+  var X_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+
+  var books = [];
+  var ui = { tab: 'shelf', filter: 'all', year: String(new Date().getFullYear()) };
+  var modal = { open: false, mode: 'view', id: null, draft: null, confirmDelete: false };
+  var lastFocus = null;
+  var justAddedId = null;
+  var toastTimer = null;
+
+  var $ = function(sel, root){ return (root || document).querySelector(sel); };
+
+  function esc(s){
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function pad2(n){ return String(n).padStart(2, '0'); }
+  function todayISO(){
+    var d = new Date();
+    return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+  }
+  function subj(id){
+    for (var i = 0; i < SUBJECTS.length; i++) if (SUBJECTS[i].id === id) return SUBJECTS[i];
+    return SUBJECTS[3];
+  }
+  function hashStr(s){
+    var h = 0;
+    s = String(s || '');
+    for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
+    return h;
+  }
+  function coverFor(b){
+    var sc = subj(b.subject);
+    return sc.covers[hashStr(b.id) % sc.covers.length];
+  }
+  function normalizeBook(o){
+    var out = {
+      id: String(o.id || ('b' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7))),
+      title: String(o.title || '').trim() || '名前のない ドリル',
+      subject: subj(o.subject).id,
+      date: /^\d{4}-\d{2}-\d{2}$/.test(String(o.date || '')) ? String(o.date) : '',
+      rating: Math.max(0, Math.min(5, parseInt(o.rating, 10) || 0)),
+      hard: String(o.hard || ''),
+      good: String(o.good || ''),
+      memo: String(o.memo || ''),
+      createdAt: o.createdAt || '',
+      updatedAt: o.updatedAt || ''
+    };
+    if (o.sample) out.sample = true;
+    return out;
+  }
+  function loadBooks(){
+    var list = [];
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (!k || k.indexOf(PREFIX) !== 0) continue;
+        var raw = localStorage.getItem(k);
+        if (!raw) continue;
+        try {
+          var o = JSON.parse(raw);
+          if (o && typeof o === 'object') {
+            if (!o.id) o.id = k.slice(PREFIX.length);
+            list.push(normalizeBook(o));
+          }
+        } catch (e) { /* こわれた値は とばす */ }
+      }
+    } catch (e) {}
+    list.sort(function(a, b){
+      return String(b.date || '').localeCompare(String(a.date || '')) ||
+             String(b.updatedAt || '').localeCompare(String(a.updatedAt || ''));
+    });
+    return list;
+  }
+  function saveBook(book){
+    try { localStorage.setItem(PREFIX + book.id, JSON.stringify(book)); }
+    catch (e) { toast('ほぞん できませんでした'); }
+  }
+  function deleteBook(id){
+    try { localStorage.removeItem(PREFIX + id); } catch (e) {}
+  }
+  function seedIfNeeded(){
+    var flagged = null;
+    try { flagged = localStorage.getItem(SEED_KEY); } catch (e) {}
+    if (flagged !== null) return;
+    var hasAny = loadBooks().length > 0;
+    if (!hasAny) {
+      var now = new Date().toISOString();
+      SAMPLES.forEach(function(s){
+        var b = normalizeBook(Object.assign({}, s));
+        b.createdAt = now;
+        b.updatedAt = now;
+        saveBook(b);
+      });
+    }
+    try { localStorage.setItem(SEED_KEY, '1'); } catch (e) {}
+  }
+  function loadUI(){
+    try {
+      var raw = sessionStorage.getItem(UI_KEY);
+      if (raw) {
+        var o = JSON.parse(raw);
+        if (o.tab === 'shelf' || o.tab === 'stats') ui.tab = o.tab;
+        if (o.filter === 'all' || SUBJECTS.some(function(s){ return s.id === o.filter; })) ui.filter = o.filter;
+        if (/^\d{4}$/.test(String(o.year || ''))) ui.year = String(o.year);
+      }
+    } catch (e) {}
+  }
+  function saveUI(){
+    try { sessionStorage.setItem(UI_KEY, JSON.stringify(ui)); } catch (e) {}
+  }
+  function ratingWord(r){ return RATING_WORDS[Math.max(0, Math.min(5, r || 0))]; }
+  function dateLong(iso){
+    if (!iso) return '';
+    var p = iso.split('-');
+    var y = +p[0], m = +p[1], d = +p[2];
+    if (!y || !m || !d) return iso;
+    var dt = new Date(y, m - 1, d);
+    return y + '年' + m + '月' + d + '日（' + WD[dt.getDay()] + '）';
+  }
+  function dateShort(iso){
+    if (!iso) return '';
+    return iso.slice(5).replace('-', '/');
+  }
+  function starsHTML(r, big){
+    r = Math.max(0, Math.min(5, r || 0));
+    if (big) {
+      var s = '';
+      for (var i = 0; i < 5; i++) {
+        s += i < r ? '<span class="on-star">★</span>' : '<span class="off">★</span>';
+      }
+      return s;
+    }
+    return '★'.repeat(r) + (r < 5 ? '<span class="off">' + '☆'.repeat(5 - r) + '</span>' : '');
+  }
+
+  /* ---------- 本棚 ---------- */
+  function renderFilters(){
+    var counts = { all: books.length };
+    SUBJECTS.forEach(function(s){ counts[s.id] = 0; });
+    books.forEach(function(b){ counts[b.subject] = (counts[b.subject] || 0) + 1; });
+    var items = [{ id: 'all', name: 'すべて' }].concat(SUBJECTS);
+    var box = $('#filters');
+    box.innerHTML = items.map(function(s){
+      var on = ui.filter === s.id;
+      return '<button type="button" class="chip" data-act="filter" data-filter="' + esc(s.id) + '" aria-pressed="' + on + '">' +
+        esc(s.name) + ' <span class="chip-n">' + (counts[s.id] || 0) + '</span></button>';
+    }).join('');
+  }
+
+  function bookHTML(b){
+    var sc = subj(b.subject);
+    var cover = coverFor(b);
+    var label = b.title + ' · ' + sc.name + ' · 星 ' + b.rating + 'つ';
+    return '<button type="button" class="book' + (b.id === justAddedId ? ' just-added' : '') + '" data-id="' + esc(b.id) + '" style="--cover:' + cover + '" aria-label="' + esc(label) + '">' +
+      '<span class="book-inner">' +
+        '<span class="book-label">' +
+          '<span class="book-subject"><i class="sdot" style="background:' + cover + '" aria-hidden="true"></i>' + esc(sc.name) + (b.sample ? '<span class="sample-flag">見本</span>' : '') + '</span>' +
+          '<span class="book-title">' + esc(b.title) + '</span>' +
+          '<span class="label-lines" aria-hidden="true"></span>' +
+        '</span>' +
+        '<span class="book-meta"><span class="stars" aria-hidden="true">' + starsHTML(b.rating) + '</span><span class="book-date">' + esc(dateShort(b.date)) + '</span></span>' +
+      '</span>' +
+    '</button>';
+  }
+
+  function renderShelf(){
+    renderFilters();
+    var list = ui.filter === 'all' ? books : books.filter(function(b){ return b.subject === ui.filter; });
+    var shelf = $('#shelf');
+    var foot = $('#shelfFoot');
+    if (!list.length) {
+      shelf.classList.add('is-empty');
+      var hasAny = books.length > 0;
+      shelf.innerHTML = '<div class="empty-card">' +
+        '<p class="empty-title">' + (hasAny ? 'この教科の ドリルは まだ ありません' : '本棚が まだ からっぽです') + '</p>' +
+        '<p class="empty-sub">' + (hasAny ? 'ほかの教科を 見てみるか、新しい記録を ついかしてみましょう。' : 'おわった ドリルを さいしょの1冊として ならべてみませんか？') + '</p>' +
+        '<button type="button" class="btn primary" data-act="add" data-subject="' + esc(ui.filter === 'all' ? 'sansu' : ui.filter) + '">＋ 記録をついか</button>' +
+      '</div>';
+      foot.textContent = '';
+      return;
+    }
+    shelf.classList.remove('is-empty');
+    var addSubj = ui.filter === 'all' ? 'sansu' : ui.filter;
+    shelf.innerHTML = list.map(bookHTML).join('') +
+      '<button type="button" class="add-slot" data-act="add" data-subject="' + esc(addSubj) + '" aria-label="新しい記録を追加">' +
+        '<span class="add-plus" aria-hidden="true">＋</span><span>記録をついか</span>' +
+      '</button>';
+    foot.textContent = '本棚に ' + list.length + '冊 · ドリルを タップすると くわしく 見られます';
+  }
+
+  /* ---------- 成長グラフ ---------- */
+  function pfItem(b, kind){
+    var sc = subj(b.subject);
+    var p = (b.date || '').split('-');
+    var md = p.length === 3 ? (+p[1]) + '/' + (+p[2]) : '';
+    var text = kind === 'good' ? b.good : b.hard;
+    return '<div class="pf-item">' +
+      '<div class="pf-meta"><span class="pf-sub" style="--sc:' + sc.color + '">' + esc(sc.name) + '</span>' +
+        '<span class="pf-book">' + esc(b.title) + '</span>' +
+        '<span class="pf-date">' + esc(md) + '</span></div>' +
+      '<p class="pf-text">' + esc(text) + '</p>' +
+    '</div>';
+  }
+
+  function renderStats(){
+    var now = new Date();
+    var cy = now.getFullYear();
+    var cm = now.getMonth() + 1;
+    var cyStr = String(cy);
+    var monthKey = cyStr + '-' + pad2(cm);
+
+    var monthCount = books.filter(function(b){ return (b.date || '').slice(0, 7) === monthKey; }).length;
+    var yearCountCur = books.filter(function(b){ return (b.date || '').slice(0, 4) === cyStr; }).length;
+
+    var yearSet = {};
+    yearSet[cyStr] = true;
+    books.forEach(function(b){
+      var y = (b.date || '').slice(0, 4);
+      if (/^\d{4}$/.test(y)) yearSet[y] = true;
+    });
+    var years = Object.keys(yearSet).sort().reverse();
+    if (years.indexOf(ui.year) === -1) ui.year = cyStr;
+    var y = ui.year;
+
+    var yBooks = books.filter(function(b){ return (b.date || '').slice(0, 4) === y; });
+    var totalY = yBooks.length;
+
+    var counts = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+    yBooks.forEach(function(b){
+      var m = parseInt((b.date || '').slice(5, 7), 10);
+      if (m >= 1 && m <= 12) counts[m - 1]++;
+    });
+    var maxC = Math.max.apply(null, counts.concat([1]));
+    var bestMonths = [];
+    counts.forEach(function(n, i){ if (n > 0 && n === maxC) bestMonths.push(i + 1); });
+
+    var bySubject = SUBJECTS.map(function(s){
+      return { s: s, n: yBooks.filter(function(b){ return b.subject === s.id; }).length };
+    }).sort(function(a, b){
+      if (b.n !== a.n) return b.n - a.n;
+      return SUBJECTS.indexOf(a.s) - SUBJECTS.indexOf(b.s);
+    });
+
+    var rated = yBooks.filter(function(b){ return b.rating > 0; });
+    var avg = rated.length ? rated.reduce(function(a, b){ return a + b.rating; }, 0) / rated.length : 0;
+
+    var goods = yBooks.filter(function(b){ return b.good && b.good.trim(); })
+                      .sort(function(a, b){ return String(b.date).localeCompare(String(a.date)); });
+    var hards = yBooks.filter(function(b){ return b.hard && b.hard.trim(); })
+                      .sort(function(a, b){ return String(b.date).localeCompare(String(a.date)); });
+
+    var yearPicker = years.length > 1
+      ? '<div class="year-chips" role="group" aria-label="年を えらぶ">' +
+          years.map(function(yy){
+            return '<button type="button" class="year-chip" data-act="year" data-year="' + yy + '" aria-pressed="' + (yy === y) + '">' + yy + '年</button>';
+          }).join('') +
+        '</div>'
+      : '<span class="year-badge">' + y + '年</span>';
+
+    var ratioHTML = totalY
+      ? bySubject.map(function(row){
+          var pct = Math.round(row.n / totalY * 100);
+          return '<div class="ratio-row">' +
+            '<span class="ratio-name"><i class="rdot" style="background:' + row.s.color + '" aria-hidden="true"></i>' + esc(row.s.name) + '</span>' +
+            '<span class="ratio-track" aria-hidden="true"><span class="ratio-fill" style="width:' + pct + '%;background:' + row.s.color + '"></span></span>' +
+            '<span class="ratio-val">' + row.n + '冊 · ' + pct + '%</span>' +
+          '</div>';
+        }).join('')
+      : '<p class="empty-mini">' + y + '年に おわった ドリルを 記録すると、教科べつの わりあいが 見られます。</p>';
+
+    var chartHTML = totalY
+      ? '<div class="month-chart" role="img" aria-label="' + y + '年の 月べつの おわりかた グラフ">' +
+          counts.map(function(n, i){
+            var isNow = (+y === cy && i + 1 === cm);
+            var h = n ? Math.max(8, Math.round(n / maxC * 100)) : 0;
+            return '<div class="mcol' + (isNow ? ' now' : '') + '">' +
+              '<span class="mcount">' + (n ? n : '') + '</span>' +
+              '<span class="mbar-wrap"><span class="mbar ' + (n ? 'has' : 'zero') + (isNow ? ' now' : '') + '" style="height:' + h + '%"></span></span>' +
+              '<span class="mlabel">' + (i + 1) + '</span>' +
+            '</div>';
+          }).join('') +
+        '</div>'
+      : '<p class="empty-mini">' + y + '年の 記録は まだ ありません。</p>';
+
+    var html =
+      '<div class="stats-head"><h2>成長グラフ</h2>' + yearPicker + '</div>' +
+      '<div class="stat-hero">' +
+        '<div class="stat-card"><span class="stat-label">今月 おわったドリル</span><strong class="stat-num">' + monthCount + '<small>冊</small></strong></div>' +
+        '<div class="stat-card"><span class="stat-label">今年 おわったドリル</span><strong class="stat-num">' + yearCountCur + '<small>冊</small></strong></div>' +
+      '</div>' +
+      '<p class="stats-summary">' + (avg ? y + '年の 平均 星 <b>★ ' + avg.toFixed(1) + '</b> · ' : '') + '本棚に ぜんぶで <b>' + books.length + '冊</b></p>' +
+      '<div class="paper-card">' +
+        '<h3>教科べつの わりあい <span class="h3-sub">' + y + '年 · ' + totalY + '冊</span></h3>' +
+        ratioHTML +
+      '</div>' +
+      '<div class="paper-card">' +
+        '<h3>月べつの おわりかた <span class="h3-sub">' + y + '年 · 1〜12月</span></h3>' +
+        chartHTML +
+        particularNote(bestMonths, maxC) +
+      '</div>' +
+      '<div class="paper-card">' +
+        '<h3>できるようになったこと <span class="h3-sub">' + goods.length + 'こ</span></h3>' +
+        (goods.length ? goods.map(function(b){ return pfItem(b, 'good'); }).join('') : '<p class="empty-mini">できるようになったことを 書いておくと、ここに ずらりと ならびます。</p>') +
+      '</div>' +
+      '<div class="paper-card">' +
+        '<h3>むずかしかったこと <span class="h3-sub">' + hards.length + 'こ</span></h3>' +
+        (hards.length ? hards.map(function(b){ return pfItem(b, 'hard'); }).join('') : '<p class="empty-mini">むずかしかったことを 書いておくと、ここに ならびます。</p>') +
+      '</div>' +
+      '<p class="cover-legend">データは この端末の ブラウザにだけ ほぞんされます。サーバーには おくりません。</p>';
+
+    $('#statsRoot').innerHTML = html;
+  }
+
+  function particularNote(bestMonths, maxC){
+    if (!bestMonths || !bestMonths.length) return '';
+    var label = bestMonths.map(function(m){ return m + '月'; }).join('、');
+    return '<p class="empty-mini" style="margin-top:8px;padding-bottom:0">いちばん 多く おわった月は <b>' + label + '（' + maxC + '冊）</b>です。</p>';
+  }
+
+  function renderAll(){
+    if (ui.tab === 'stats') renderStats();
+    else renderShelf();
+  }
+
+  /* ---------- タブ ---------- */
+  function setTab(tab){
+    ui.tab = tab === 'stats' ? 'stats' : 'shelf';
+    saveUI();
+    var isShelf = ui.tab === 'shelf';
+    var ts = $('#tab-shelf'), tt = $('#tab-stats');
+    ts.setAttribute('aria-selected', String(isShelf));
+    tt.setAttribute('aria-selected', String(!isShelf));
+    ts.tabIndex = isShelf ? 0 : -1;
+    tt.tabIndex = isShelf ? -1 : 0;
+    $('#viewShelf').hidden = !isShelf;
+    $('#viewStats').hidden = isShelf;
+    renderAll();
+    window.scrollTo(0, 0);
+  }
+  function setFilter(f){
+    ui.filter = (f === 'all' || SUBJECTS.some(function(s){ return s.id === f; })) ? f : 'all';
+    saveUI();
+    renderShelf();
+  }
+
+  /* ---------- モーダル ---------- */
+  function showOverlay(on){
+    var ov = $('#overlay');
+    ov.hidden = !on;
+    document.body.classList.toggle('modal-open', on);
+    if (on) {
+      if (!lastFocus) lastFocus = document.activeElement;
+    }
+  }
+  function closeModal(){
+    if (!modal.open) return;
+    modal = { open: false, mode: 'view', id: null, draft: null, confirmDelete: false };
+    $('#sheet').innerHTML = '';
+    showOverlay(false);
+    var lf = lastFocus; lastFocus = null;
+    if (lf && typeof lf.focus === 'function') { try { lf.focus({ preventScroll: true }); } catch (e) {} }
+  }
+  function openDetail(id){
+    var b = books.filter(function(x){ return x.id === id; })[0];
+    if (!b) return;
+    lastFocus = lastFocus || document.activeElement;
+    modal = { open: true, mode: 'view', id: id, draft: null, confirmDelete: false };
+    showOverlay(true);
+    renderModal();
+    var sh = $('#sheet');
+    try { sh.focus({ preventScroll: true }); } catch (e) {}
+  }
+  function openEditor(id, subjectForNew){
+    var draft;
+    if (id) {
+      var b = books.filter(function(x){ return x.id === id; })[0];
+      if (!b) return;
+      draft = Object.assign({}, b);
+    } else {
+      draft = { id: null, title: '', subject: subj(subjectForNew || (ui.filter !== 'all' ? ui.filter : 'sansu')).id, date: todayISO(), rating: 3, hard: '', good: '', memo: '' };
+    }
+    lastFocus = lastFocus || document.activeElement;
+    modal = { open: true, mode: 'edit', id: id || null, draft: draft, confirmDelete: false };
+    showOverlay(true);
+    renderModal();
+    var t = $('#fTitle');
+    if (t) { try { t.focus({ preventScroll: true }); } catch (e) {} }
+  }
+
+  function detailHTML(b){
+    if (!b) return '';
+    var sc = subj(b.subject);
+    var cover = coverFor(b);
+    var notes = '';
+    notes += '<div class="note hard"><h3>むずかしかったこと</h3><p>' + (b.hard && b.hard.trim() ? esc(b.hard) : '<span class="muted">まだ 書いていません</span>') + '</p></div>';
+    notes += '<div class="note good"><h3>できるようになったこと</h3><p>' + (b.good && b.good.trim() ? esc(b.good) : '<span class="muted">まだ 書いていません</span>') + '</p></div>';
+    notes += '<div class="note memo"><h3>ひとことメモ</h3><p>' + (b.memo && b.memo.trim() ? esc(b.memo) : '<span class="muted">まだ 書いていません</span>') + '</p></div>';
+
+    var actions;
+    if (modal.confirmDelete) {
+      actions = '<div class="confirm-box" role="alertdialog" aria-label="削除の確認">' +
+        '<p class="confirm-text">この記録を 消しますか？<br><span>消すと もとにもどせません。</span></p>' +
+        '<div class="sheet-actions">' +
+          '<button type="button" class="btn" data-act="cancel-delete">キャンセル</button>' +
+          '<button type="button" class="btn danger" data-act="delete">消す</button>' +
+        '</div>' +
+      '</div>';
+    } else {
+      actions = '<div class="sheet-actions">' +
+        '<button type="button" class="btn ghost-danger" data-act="ask-delete">削除</button>' +
+        '<button type="button" class="btn primary" data-act="edit">編集する</button>' +
+      '</div>';
+    }
+
+    return '<button type="button" class="icon-close floating" data-act="close" aria-label="閉じる">' + X_SVG + '</button>' +
+      '<div class="detail-top">' +
+        '<div class="detail-cover" style="--cover:' + cover + '" aria-hidden="true">' +
+          '<div class="book-inner"><div class="book-label">' +
+            '<span class="book-subject"><i class="sdot" style="background:' + cover + '"></i>' + esc(sc.name) + '</span>' +
+            '<span class="book-title">' + esc(b.title) + '</span>' +
+            '<span class="label-lines"></span>' +
+          '</div></div>' +
+        '</div>' +
+        '<div class="detail-info">' +
+          '<span class="detail-tag" style="--sc:' + sc.color + '">' + esc(sc.name) + '</span>' +
+          '<h2 id="sheetTitle" class="detail-title">' + esc(b.title) + '</h2>' +
+          '<p class="detail-date">' + esc(dateLong(b.date)) + ' 完了</p>' +
+          '<p class="detail-rating"><span class="stars big" aria-hidden="true">' + starsHTML(b.rating, true) + '</span><span class="rating-word">' + esc(ratingWord(b.rating)) + '</span></p>' +
+          (b.sample ? '<p class="sample-note">サンプルとして 入っている 記録です。自由に 直したり 消したり できます。</p>' : '') +
+        '</div>' +
+      '</div>' +
+      '<div class="notes">' + notes + '</div>' +
+      actions;
+  }
+
+  function editHTML(d){
+    var sc = subj(d.subject);
+    var cover = d.id ? coverFor(d) : sc.covers[0];
+    var isNew = !d.id;
+    var titleText = d.title ? esc(d.title) : 'ドリルの名前';
+
+    var subjBtns = SUBJECTS.map(function(s){
+      return '<button type="button" class="subj-btn" data-subject="' + s.id + '" aria-pressed="' + (s.id === d.subject) + '" style="--sc:' + s.color + '"><i aria-hidden="true"></i>' + esc(s.name) + '</button>';
+    }).join('');
+
+    var starBtns = [1, 2, 3, 4, 5].map(function(n){
+      return '<button type="button" class="star-btn' + (n <= d.rating ? ' on' : '') + '" data-star="' + n + '" aria-pressed="' + (n <= d.rating) + '" aria-label="星 ' + n + 'こ">★</button>';
+    }).join('');
+
+    return '<div class="sheet-head">' +
+        '<h2 id="sheetTitle" class="sheet-title">' + (isNew ? '新しい記録' : '記録を なおす') + '</h2>' +
+        '<button type="button" class="icon-close" data-act="close" aria-label="閉じる">' + X_SVG + '</button>' +
+      '</div>' +
+      '<form id="bookForm" novalidate>' +
+        '<div class="edit-hero">' +
+          '<div class="preview-cover" id="previewCover" style="--cover:' + cover + '" aria-hidden="true">' +
+            '<div class="preview-label">' +
+              '<span class="book-subject" id="pvSubject"><i class="sdot" id="pvDot" style="background:' + cover + '"></i>' + esc(sc.name) + '</span>' +
+              '<span class="book-title' + (d.title ? '' : ' placeholder') + '" id="pvTitle">' + titleText + '</span>' +
+            '</div>' +
+          '</div>' +
+          '<div class="field grow">' +
+            '<label for="fTitle">ドリルの名前</label>' +
+            '<input type="text" id="fTitle" name="title" maxlength="60" autocomplete="off" placeholder="例：毎日のドリル 算数 3年" value="' + esc(d.title) + '" aria-describedby="titleError">' +
+            '<p class="field-error" id="titleError" hidden>ドリルの名前を 入れてください。</p>' +
+          '</div>' +
+        '</div>' +
+        '<fieldset class="field pick-field">' +
+          '<legend>教科</legend>' +
+          '<div class="subject-picker" id="subjectPicker" role="group" aria-label="教科">' + subjBtns + '</div>' +
+        '</fieldset>' +
+        '<div class="field-row">' +
+          '<div class="field date-field">' +
+            '<label for="fDate">おわった日</label>' +
+            '<input type="date" id="fDate" value="' + esc(d.date || '') + '" aria-describedby="dateError">' +
+            '<p class="field-error" id="dateError" hidden>日づけを えらんでください。</p>' +
+          '</div>' +
+          '<div class="field star-field">' +
+            '<span class="label" id="starLabel">星 · できばえ</span>' +
+            '<div class="star-picker" role="group" aria-labelledby="starLabel">' + starBtns + '</div>' +
+            '<span class="star-word" id="starWord">' + esc(ratingWord(d.rating)) + '</span>' +
+          '</div>' +
+        '</div>' +
+        '<div class="field">' +
+          '<label for="fHard">むずかしかったこと</label>' +
+          '<textarea id="fHard" rows="2" maxlength="300" placeholder="どんなところが たいへんだった？">' + esc(d.hard) + '</textarea>' +
+        '</div>' +
+        '<div class="field">' +
+          '<label for="fGood">できるようになったこと</label>' +
+          '<textarea id="fGood" rows="2" maxlength="300" placeholder="できるようになったことは？">' + esc(d.good) + '</textarea>' +
+        '</div>' +
+        '<div class="field">' +
+          '<label for="fMemo">ひとことメモ</label>' +
+          '<input type="text" id="fMemo" maxlength="100" placeholder="ひとこと どうぞ" value="' + esc(d.memo) + '">' +
+        '</div>' +
+        '<div class="sheet-actions">' +
+          '<button type="button" class="btn" data-act="close">キャンセル</button>' +
+          '<button type="submit" class="btn primary">ほぞんする</button>' +
+        '</div>' +
+      '</form>';
+  }
+
+  function updatePreview(){
+    var d = modal.draft;
+    if (!d) return;
+    var sc = subj(d.subject);
+    var cover = d.id ? coverFor(d) : sc.covers[0];
+    var pc = $('#previewCover');
+    if (!pc) return;
+    pc.style.setProperty('--cover', cover);
+    var dot = $('#pvDot');
+    if (dot) dot.style.background = cover;
+    var ps = $('#pvSubject');
+    if (ps) {
+      ps.innerHTML = '<i class="sdot" id="pvDot" style="background:' + cover + '"></i>' + esc(sc.name);
+    }
+    var pt = $('#pvTitle');
+    if (pt) {
+      pt.textContent = d.title ? d.title : 'ドリルの名前';
+      pt.classList.toggle('placeholder', !d.title);
+    }
+  }
+
+  function attachEdit(){
+    var form = $('#bookForm');
+    if (!form) return;
+    var fTitle = $('#fTitle'), fDate = $('#fDate'), fHard = $('#fHard'), fGood = $('#fGood'), fMemo = $('#fMemo');
+    var picker = $('#subjectPicker');
+
+    fTitle.addEventListener('input', function(){
+      modal.draft.title = fTitle.value;
+      if (fTitle.value.trim()) {
+        fTitle.removeAttribute('aria-invalid');
+        $('#titleError').hidden = true;
+      }
+      updatePreview();
+    });
+    fDate.addEventListener('change', function(){
+      modal.draft.date = fDate.value;
+      if (fDate.value) $('#dateError').hidden = true;
+    });
+    picker.addEventListener('click', function(e){
+      var btn = e.target.closest('.subj-btn');
+      if (!btn) return;
+      modal.draft.subject = subj(btn.dataset.subject).id;
+      Array.prototype.forEach.call(picker.querySelectorAll('.subj-btn'), function(x){
+        x.setAttribute('aria-pressed', String(x === btn));
+      });
+      updatePreview();
+    });
+    form.addEventListener('click', function(e){
+      var sb = e.target.closest('.star-btn');
+      if (!sb) return;
+      var n = parseInt(sb.dataset.star, 10) || 1;
+      modal.draft.rating = n;
+      Array.prototype.forEach.call(form.querySelectorAll('.star-btn'), function(x){
+        var on = parseInt(x.dataset.star, 10) <= n;
+        x.classList.toggle('on', on);
+        x.setAttribute('aria-pressed', String(on));
+      });
+      $('#starWord').textContent = ratingWord(n);
+    });
+    form.addEventListener('submit', function(e){
+      e.preventDefault();
+      saveDraft(fTitle, fDate, fHard, fGood, fMemo);
+    });
+  }
+
+  function saveDraft(fTitle, fDate, fHard, fGood, fMemo){
+    var d = modal.draft;
+    var title = (fTitle.value || '').trim();
+    var date = fDate.value;
+    var ok = true;
+    if (!title) {
+      $('#titleError').hidden = false;
+      fTitle.setAttribute('aria-invalid', 'true');
+      ok = false;
+    }
+    if (!date) {
+      $('#dateError').hidden = false;
+      fDate.setAttribute('aria-invalid', 'true');
+      ok = false;
+    }
+    if (!ok) {
+      if (!title) fTitle.focus();
+      else fDate.focus();
+      return;
+    }
+    var now = new Date().toISOString();
+    var book;
+    if (d.id) {
+      book = {
+        id: d.id,
+        title: title,
+        subject: subj(d.subject).id,
+        date: date,
+        rating: Math.max(0, Math.min(5, parseInt(d.rating, 10) || 0)),
+        hard: (fHard.value || '').trim(),
+        good: (fGood.value || '').trim(),
+        memo: (fMemo.value || '').trim(),
+        createdAt: d.createdAt || now,
+        updatedAt: now
+      };
+    } else {
+      book = {
+        id: 'b' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7),
+        title: title,
+        subject: subj(d.subject).id,
+        date: date,
+        rating: Math.max(0, Math.min(5, parseInt(d.rating, 10) || 0)),
+        hard: (fHard.value || '').trim(),
+        good: (fGood.value || '').trim(),
+        memo: (fMemo.value || '').trim(),
+        createdAt: now,
+        updatedAt: now
+      };
+    }
+    saveBook(book);
+    books = loadBooks();
+    var editedId = d.id;
+    justAddedId = editedId ? null : book.id;
+    closeModal();
+    if (editedId) {
+      modal = { open: false, mode: 'view', id: null, draft: null, confirmDelete: false };
+    }
+    if (ui.tab !== 'shelf') { ui.tab = 'shelf'; saveUI(); applyTabUI(); }
+    ui.filter = 'all'; saveUI();
+    renderAll();
+    toast(editedId ? '記録を なおしました' : '記録を ほぞんしました！');
+    if (justAddedId) {
+      setTimeout(function(){ justAddedId = null; }, 700);
+    }
+  }
+
+  function applyTabUI(){
+    var isShelf = ui.tab !== 'stats';
+    $('#tab-shelf').setAttribute('aria-selected', String(isShelf));
+    $('#tab-stats').setAttribute('aria-selected', String(!isShelf));
+    $('#tab-shelf').tabIndex = isShelf ? 0 : -1;
+    $('#tab-stats').tabIndex = isShelf ? -1 : 0;
+    $('#viewShelf').hidden = !isShelf;
+    $('#viewStats').hidden = isShelf;
+  }
+
+  function doDelete(){
+    var id = modal.id;
+    if (!id) return;
+    deleteBook(id);
+    books = loadBooks();
+    closeModal();
+    renderAll();
+    toast('記録を 消しました');
+  }
+
+  function renderModal(){
+    var sheet = $('#sheet');
+    if (!modal.open) { sheet.innerHTML = ''; return; }
+    if (modal.mode === 'view') {
+      var b = books.filter(function(x){ return x.id === modal.id; })[0];
+      if (!b) { closeModal(); return; }
+      sheet.innerHTML = detailHTML(b);
+      sheet.setAttribute('aria-labelledby', 'sheetTitle');
+      sheet.removeAttribute('aria-label');
+      if (modal.confirmDelete) {
+        var cancel = sheet.querySelector('[data-act="cancel-delete"]');
+        if (cancel) cancel.focus();
+      }
+    } else {
+      sheet.innerHTML = editHTML(modal.draft);
+      sheet.setAttribute('aria-labelledby', 'sheetTitle');
+      sheet.removeAttribute('aria-label');
+      attachEdit();
+    }
+    sheet.scrollTop = 0;
+  }
+
+  function toast(msg){
+    var t = $('#toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ t.classList.remove('show'); }, 1900);
+  }
+
+  /* ---------- イベント ---------- */
+  function handleAct(act, el){
+    if (act === 'tab') { setTab(el.dataset.tab); return; }
+    if (act === 'filter') { setFilter(el.dataset.filter); return; }
+    if (act === 'year') { ui.year = el.dataset.year; saveUI(); renderStats(); return; }
+    if (act === 'add') {
+      var f = ui.filter !== 'all' ? ui.filter : (el.dataset.subject || 'sansu');
+      openEditor(null, f);
+      return;
+    }
+    if (act === 'edit') { openEditor(modal.id); return; }
+    if (act === 'close') { closeModal(); return; }
+    if (act === 'ask-delete') { modal.confirmDelete = true; renderModal(); return; }
+    if (act === 'cancel-delete') { modal.confirmDelete = false; renderModal(); var ask = $('#sheet').querySelector('[data-act="ask-delete"]'); if (ask) ask.focus(); return; }
+    if (act === 'delete') { doDelete(); return; }
+  }
+
+  function bindEvents(){
+    document.addEventListener('click', function(e){
+      var actEl = e.target.closest ? e.target.closest('[data-act]') : null;
+      if (actEl) { handleAct(actEl.dataset.act, actEl); return; }
+      var bookEl = e.target.closest ? e.target.closest('.book[data-id]') : null;
+      if (bookEl) { openDetail(bookEl.dataset.id); return; }
+    });
+
+    var overlay = $('#overlay');
+    overlay.addEventListener('mousedown', function(e){
+      if (e.target === overlay) {
+        if (modal.mode === 'view' && !modal.confirmDelete) closeModal();
+      }
+    });
+
+    document.addEventListener('keydown', function(e){
+      if (e.key === 'Escape' && modal.open) { closeModal(); return; }
+      if (e.key === 'Tab' && modal.open) {
+        var sheet = $('#sheet');
+        var f = sheet.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])');
+        var list = Array.prototype.filter.call(f, function(x){ return !x.disabled && x.offsetParent !== null; });
+        if (!list.length) return;
+        var first = list[0], last = list[list.length - 1];
+        if (e.shiftKey && (document.activeElement === first || document.activeElement === sheet)) {
+          e.preventDefault(); last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault(); first.focus();
+        }
+      }
+    });
+
+    var tablist = document.querySelector('.tabs');
+    tablist.addEventListener('keydown', function(e){
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+      e.preventDefault();
+      var next = ui.tab === 'shelf' ? 'stats' : 'shelf';
+      setTab(next);
+      var btn = document.getElementById(next === 'stats' ? 'tab-stats' : 'tab-shelf');
+      if (btn) btn.focus();
+    });
+
+    window.addEventListener('storage', function(){
+      if (modal.open) return;
+      books = loadBooks();
+      renderAll();
+    });
+  }
+
+  function init(){
+    seedIfNeeded();
+    loadUI();
+    books = loadBooks();
+    bindEvents();
+    applyTabUI();
+    renderAll();
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>
